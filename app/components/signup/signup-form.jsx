@@ -7,17 +7,10 @@ const SignupForm = ({ onSwitchToLogin }) => {
     const [registration, setRegistration] = useState({
         username: "",
         password: "",
-        email: "",
         dateOfBirth: "",
         firstName: "",
         lastName: "",
     });
-    const [isLoading, setIsLoading] = useState(false);
-    const [showDatePickerModal, setShowDatePickerModal] = useState(false);
-    const [error, setError] = useState(null);
-    const [successMessage, setSuccessMessage] = useState("");
-
-
 
     useEffect(() => {
         if (error) {

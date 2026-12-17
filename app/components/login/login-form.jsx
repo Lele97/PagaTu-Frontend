@@ -40,11 +40,6 @@ const CODE_EXCHANGE = {
 const LoginForm = ({ onSwitchToForgot }) => {
     const [credentials, setCredentials] = useState({ username: '', password: '' });
     const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState('');
-    const [showResend, setShowResend] = useState(false);
-    const [resendEmail, setResendEmail] = useState('');
-    const [resendStatus, setResendStatus] = useState('');
-    const oauthCallbackHandled = useRef(false);
     const navigate = useNavigate();
 
     const handleLoginSuccess = (userData, authToken) => {
@@ -201,7 +196,6 @@ const LoginForm = ({ onSwitchToForgot }) => {
                     <input
                         type="text"
                         id="username"
-                        className={signupStyles.inputField}
                         placeholder="Il tuo username"
                         value={credentials.username}
                         onChange={handleChange}
