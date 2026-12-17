@@ -11,14 +11,12 @@
     position: sticky;
     top: 0;
     z-index: 1000;
-    padding: 0.5rem 2rem;
+    padding: 0.3rem 0;
     display: flex;
     justify-content: center;
     align-items: center;
     width: 100%;
-    background: var(--surface-main);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(255, 254, 248, 0.96);
     transition: box-shadow var(--transition-smooth);
     box-shadow: 0 1px 0 rgba(111, 78, 55, 0.06);
 }
@@ -27,10 +25,38 @@
     box-shadow: var(--shadow-md);
 }
 
+.headerEmbedded {
+    position: static;
+    background: transparent;
+    box-shadow: none;
+    padding: 0 0 0.85rem;
+}
+
+.headerEmbedded .headerContent {
+    max-width: none;
+    padding: 0;
+}
+
+.headerEmbedded .pagatu_image {
+    height: 56px;
+    width: 38px;
+}
+
+.headerEmbedded .iconBtn {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+}
+
+.headerEmbedded .userNameArea {
+    height: 40px;
+}
+
 .headerContent {
     width: 100%;
-    max-width: 120rem;
+    max-width: 1200px;
     margin: 0 auto;
+    padding: 0 1.25rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -61,8 +87,9 @@
 }
 
 .pagatu_image {
-    height: 80px;
-    width: auto;
+    height: 56px;
+    width: 38px;
+    aspect-ratio: 567 / 832;
     object-fit: contain;
 }
 

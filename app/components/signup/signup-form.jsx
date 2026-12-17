@@ -1,201 +1,126 @@
-import styles from "~/styles/signup.module.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import styles from '~/styles/signup.module.css';
+import sharedStyles from '~/styles/shared.module.css';
+import ToggleSwitch from '~/components/shared/ToggleSwitch.jsx';
 import { register } from '~/utils/apiService';
-import DatePickerModal from "./modal/datePickerModal";
+import DatePickerModal from './modal/datePickerModal';
+import { PRIVACY_PATH, TERMS_PATH } from '~/utils/routes';
+import {
+    alphaNumUnderscore,
+    email,
+    hasNumber,
+    hasSpecialChar,
+    hasUppercase,
+    maxLength,
+    minLength,
+    required,
+    useFormValidation,
+} from '~/utils/useFormValidation';
+
+const SIGNUP_FIELDS = {
+    username: [required, minLength(6), maxLength(20), alphaNumUnderscore],
+    email: [required, email],
+    password: [required, minLength(8), hasUppercase, hasNumber, hasSpecialChar],
+    dateOfBirth: [required],
+    firstName: [required],
+    lastName: [required],
+};
+
+const SIGNUP_INITIAL = {
+    username: '',
+    email: '',
+    password: '',
+    dateOfBirth: '',
+    firstName: '',
+    lastName: '',
+};
 
 const SignupForm = ({ onSwitchToLogin }) => {
-    const [registration, setRegistration] = useState({
-        username: "",
-        password: "",
-        email: "",
-        dateOfBirth: "",
-        firstName: "",
-        lastName: "",
-    });
     const [isLoading, setIsLoading] = useState(false);
+    const [acceptedTerms, setAcceptedTerms] = useState(false);
+    const [error, setError] = useState('');
+    const [successMessage, setSuccessMessage] = useState('');
     const [showDatePickerModal, setShowDatePickerModal] = useState(false);
-    const [error, setError] = useState(null);
-    const [successMessage, setSuccessMessage] = useState("");
 
-
+    const { values, errors, touched, handleChange, handleBlur, setFieldValue, validateAll } =
+        useFormValidation(SIGNUP_FIELDS, SIGNUP_INITIAL);
 
     useEffect(() => {
-        if (error) {
-            const timer = setTimeout(() => {
-                setError(null);
-            }, 2000);
-
-            return () => clearTimeout(timer);
-        }
+        if (!error) return undefined;
+        const timer = setTimeout(() => setError(''), 4000);
+        return () => clearTimeout(timer);
     }, [error]);
 
     const handleDateSelect = (date) => {
-        setRegistration((prev) => ({ ...prev, dateOfBirth: date }));
+        setFieldValue('dateOfBirth', date, true);
         setShowDatePickerModal(false);
     };
 
-    const handleChange = (e) => {
-        const { id, value } = e.target;
-        setRegistration((prev) => ({ ...prev, [id]: value }));
-    };
-
-
     const formatDate = (dateString) => {
-        if (!dateString)
+        if (!dateString) {
             return (
                 <div className={styles.PlaceholderDiv}>
-                    <p className={styles.PlaceholderText}>DD/MONTH/YYYY</p>
-                    <i className="fa-solid fa-calendar"></i>
+                    <p className={styles.PlaceholderText}>GG/Mese/AAAA</p>
+                    <i className="fa-solid fa-calendar" aria-hidden="true" />
                 </div>
             );
+        }
         const date = new Date(dateString);
-        return date.toLocaleDateString("it-IT", {
-            day: "2-digit",
-            month: "long",
-            year: "numeric",
+        return date.toLocaleDateString('it-IT', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric',
         });
     };
 
-    const datePickerOpenModal = () => {
-        setShowDatePickerModal(true);
-    };
-
-    const validateUsername = (username) => {
-        if (!username) return "la username è obbligatoria";
-        if (username.length < 6 || username.length > 20)
-            return "la username deve essere lunga tra 8 e 20 caratteri";
-        if (!/^[a-zA-Z0-9_]+$/.test(username))
-            return "la username può contenere solo lettere , numeri, e underscore";
-        return "";
-    };
-
-    const validatePassword = (password) => {
-        if (!password) return "La password è obbligatoria";
-        if (password.length < 8 || password.length > 50)
-            return "La password deve essere lunga tra 8 e 50 caratteri";
-        if (
-            !/(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#&()[\]{}:;',?/*~$^+=<>-])/.test(
-                password
-            )
-        ) {
-            return "La password deve contenere almeno una cifra, una lettera minuscola, una maiuscola e un carattere speciale";
-        }
-        return "";
-    };
-
-    const validateEmail = (email) => {
-        if (!email) return "L'email è obbligatoria";
-        if (!/^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$/.test(email))
-            return "Inserisci un'email valida";
-        return "";
-    };
-
-    const validateDateOfBirth = (dateOfBirth) => {
-        if (!dateOfBirth) return "La data di nascita è obbligatoria";
-
-        const today = new Date();
-        const birthDate = new Date(dateOfBirth);
-        if (birthDate >= today) return "La data di nascita deve essere nel passato";
-
-        const age = today.getFullYear() - birthDate.getFullYear();
-        const monthDiff = today.getMonth() - birthDate.getMonth();
-        const adjustedAge =
-            monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())
-                ? age - 1
-                : age;
-
-        if (adjustedAge < 13) return "Devi avere almeno 13 anni";
-
-        return "";
-    };
-
-    const validateFirstName = (name) => {
-        if (name && name.length > 50)
-            return "Il nome non può superare i 50 caratteri";
-        if (name && !/^[A-Za-zÀ-ÖØ-öø-ÿ' -]*$/.test(name))
-            return "Il nome contiene caratteri non validi";
-        return "";
-    };
-
-    const validateLastName = (lastname) => {
-        if (lastname && lastname.length > 50)
-            return "Il cognome non può superare i 50 caratteri";
-        if (lastname && !/^[A-Za-zÀ-ÖØ-öø-ÿ' -]*$/.test(lastname))
-            return "Il cognome contiene caratteri non validi";
-        return "";
-    };
+    const fieldClass = (name, extra = '') =>
+        `${styles.inputField} ${extra} ${touched[name] && errors[name] ? sharedStyles.inputError : ''}`.trim();
 
     async function handleSubmit(e) {
         e.preventDefault();
+        setError('');
+        setSuccessMessage('');
+
+        if (!validateAll()) {
+            return;
+        }
+
+        if (!acceptedTerms) {
+            setError("Per registrarti devi accettare le Condizioni d'uso e l'Informativa privacy");
+            return;
+        }
+
         setIsLoading(true);
 
-        const usernameError = validateUsername(registration.username);
-        if (usernameError) {
-            setError(usernameError);
-            setIsLoading(false);
-            return;
-        }
-
-        const passwordError = validatePassword(registration.password);
-        if (passwordError) {
-            setError(passwordError);
-            setIsLoading(false);
-            return;
-        }
-
-        const emailError = validateEmail(registration.email);
-        if (emailError) {
-            setError(emailError);
-            setIsLoading(false);
-            return;
-        }
-
-        const dobError = validateDateOfBirth(registration.dateOfBirth);
-        if (dobError) {
-            setError(dobError);
-            setIsLoading(false);
-            return;
-        }
-
-        const firstNameError = validateFirstName(registration.firstName);
-        if (firstNameError) {
-            setError(firstNameError);
-            setIsLoading(false);
-            return;
-        }
-
-        const lastNameError = validateLastName(registration.lastName);
-        if (lastNameError) {
-            setError(lastNameError);
-            setIsLoading(false);
-            return;
-        }
-
-        setError("");
+        const registration = {
+            username: values.username.trim(),
+            password: values.password,
+            email: values.email.trim(),
+            dateOfBirth: values.dateOfBirth,
+            firstName: values.firstName.trim(),
+            lastName: values.lastName.trim(),
+        };
 
         try {
             const { ok, status, body: data } = await register(registration);
 
             if (!ok) {
                 if (status === 405) {
-                    setError("Errore di connessione al server.");
+                    setError('Errore di connessione al server.');
                 } else if (status === 409) {
-                    switch (data.message) {
-                        case "Email already exists":
-                            setError(
-                                "Un'utenza con questa email è già presente nel sistema."
-                            );
+                    switch (data?.message) {
+                        case 'Email already exists':
+                            setError("Un'utenza con questa email è già presente nel sistema.");
                             break;
-                        case "Username already exists":
-                            setError(
-                                "Un'utenza con questo username è già presente nel sistema."
-                            );
+                        case 'Username already exists':
+                            setError("Un'utenza con questo username è già presente nel sistema.");
                             break;
                         default:
-                            setError("Registrazione fallita.");
+                            setError('Registrazione fallita.');
                     }
                 } else {
-                    setError("Registrazione fallita.");
+                    setError(data?.message || 'Registrazione fallita.');
                 }
                 return;
             }
@@ -206,106 +131,173 @@ const SignupForm = ({ onSwitchToLogin }) => {
                 onSwitchToLogin?.();
             }, 4000);
         } catch (err) {
-            setError("Errore di registrazione. " + err.message);
+            setError('Errore di registrazione. ' + err.message);
         } finally {
             setIsLoading(false);
         }
     }
 
-    const signupForm = (
-        <form onSubmit={handleSubmit}>
+    return (
+        <form onSubmit={handleSubmit} noValidate>
             <div className={styles.inputGrid}>
                 <div className={styles.inputGroup}>
-                    <label htmlFor="username" className={styles.label}>Username*</label>
+                    <label htmlFor="signup-username" className={styles.label}>Username*</label>
                     <input
                         type="text"
-                        id="username"
-                        className={styles.inputField}
-                        value={registration.username}
+                        id="signup-username"
+                        name="username"
+                        placeholder="Es. mario_rossi"
+                        className={fieldClass('username')}
+                        value={values.username}
                         onChange={handleChange}
+                        onBlur={handleBlur}
                         required
                     />
+                    {touched.username && errors.username && (
+                        <span className={sharedStyles.fieldErrorText}>
+                            <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
+                            {errors.username}
+                        </span>
+                    )}
                 </div>
+
                 <div className={styles.inputGroup}>
-                    <label htmlFor="email" className={styles.label}>Email*</label>
+                    <label htmlFor="signup-email" className={styles.label}>Email*</label>
                     <input
                         type="email"
-                        id="email"
-                        className={styles.inputField}
-                        value={registration.email}
+                        id="signup-email"
+                        name="email"
+                        placeholder="nome@esempio.it"
+                        className={fieldClass('email')}
+                        value={values.email}
                         onChange={handleChange}
+                        onBlur={handleBlur}
                         required
                     />
+                    {touched.email && errors.email && (
+                        <span className={sharedStyles.fieldErrorText}>
+                            <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
+                            {errors.email}
+                        </span>
+                    )}
                 </div>
             </div>
+
             <div className={styles.inputGrid}>
                 <div className={styles.inputGroup}>
-                    <label htmlFor="password" className={styles.label}>Password*</label>
+                    <label htmlFor="signup-password" className={styles.label}>Password*</label>
                     <input
                         type="password"
-                        id="password"
-                        className={styles.inputField}
-                        value={registration.password}
+                        id="signup-password"
+                        name="password"
+                        placeholder="Almeno 8 caratteri"
+                        className={fieldClass('password')}
+                        value={values.password}
                         onChange={handleChange}
+                        onBlur={handleBlur}
                         required
                     />
+                    {touched.password && errors.password && (
+                        <span className={sharedStyles.fieldErrorText}>
+                            <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
+                            {errors.password}
+                        </span>
+                    )}
                 </div>
+
                 <div className={styles.inputGroup}>
-                    <label htmlFor="dateOfBirth" className={styles.label}>Data di nascita</label>
+                    <label htmlFor="dateOfBirth" className={styles.label}>Data di nascita*</label>
                     <button
                         type="button"
                         id="dateOfBirth"
-                        className={`${styles.inputField} ${styles.buttonInputField}`}
-                        onClick={datePickerOpenModal}
+                        className={fieldClass('dateOfBirth', styles.buttonInputField)}
+                        onClick={() => setShowDatePickerModal((prev) => !prev)}
                     >
-                        {formatDate(registration.dateOfBirth)}
+                        {formatDate(values.dateOfBirth)}
                     </button>
+                    {touched.dateOfBirth && errors.dateOfBirth && (
+                        <span className={sharedStyles.fieldErrorText}>
+                            <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
+                            {errors.dateOfBirth}
+                        </span>
+                    )}
                 </div>
             </div>
 
             {showDatePickerModal && (
                 <DatePickerModal
-                    initialDate={registration.dateOfBirth}
+                    initialDate={values.dateOfBirth}
                     onConfirm={handleDateSelect}
                     onClose={() => setShowDatePickerModal(false)}
                 />
             )}
+
             <div className={styles.inputGrid}>
                 <div className={styles.inputGroup}>
                     <label htmlFor="firstName" className={styles.label}>Nome*</label>
                     <input
                         type="text"
                         id="firstName"
-                        className={styles.inputField}
-                        value={registration.firstName}
+                        name="firstName"
+                        placeholder="Mario"
+                        className={fieldClass('firstName')}
+                        value={values.firstName}
                         onChange={handleChange}
+                        onBlur={handleBlur}
                         required
                     />
+                    {touched.firstName && errors.firstName && (
+                        <span className={sharedStyles.fieldErrorText}>
+                            <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
+                            {errors.firstName}
+                        </span>
+                    )}
                 </div>
+
                 <div className={styles.inputGroup}>
                     <label htmlFor="lastName" className={styles.label}>Cognome*</label>
                     <input
                         type="text"
                         id="lastName"
-                        className={styles.inputField}
-                        value={registration.lastName}
+                        name="lastName"
+                        placeholder="Rossi"
+                        className={fieldClass('lastName')}
+                        value={values.lastName}
                         onChange={handleChange}
+                        onBlur={handleBlur}
                         required
                     />
+                    {touched.lastName && errors.lastName && (
+                        <span className={sharedStyles.fieldErrorText}>
+                            <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
+                            {errors.lastName}
+                        </span>
+                    )}
                 </div>
             </div>
-            {error && <div className={styles.errorMessage}>{error}</div>}
+
+            <div className={styles.legalConsent}>
+                <ToggleSwitch
+                    id="acceptTerms"
+                    checked={acceptedTerms}
+                    onChange={setAcceptedTerms}
+                />
+                <label htmlFor="acceptTerms" className={styles.legalConsentText}>
+                    Ho letto e accetto le <Link to={TERMS_PATH}>Condizioni d&apos;uso</Link> e l&apos;<Link to={PRIVACY_PATH}>Informativa privacy</Link>.
+                </label>
+            </div>
+
+            {error && <div className={sharedStyles.centralizedError}>{error}</div>}
             {successMessage && <div className={styles.successMessage}>{successMessage}</div>}
-            <button type="submit" className={styles.submitButton} disabled={isLoading}>
+
+            <button
+                type="submit"
+                className={`${styles.submitButton} ${sharedStyles.pulseConfirm}`}
+                disabled={isLoading || !acceptedTerms}
+            >
                 {isLoading ? 'Registrazione in corso...' : 'Registrati'}
             </button>
         </form>
-    );
-
-    return (
-        <>
-            {signupForm}
-        </>
     );
 };
 

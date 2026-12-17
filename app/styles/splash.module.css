@@ -3,18 +3,12 @@
  * Initial loading screen shown on app startup
  */
 
-@font-face {
-    font-family: 'CustomFont';
-    src: url('/Oatlander.ttf') format('opentype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-}
-
 .splash {
     position: fixed;
     inset: 0;
     z-index: 9999;
+    width: 100%;
+    height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -37,7 +31,7 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 0;
+    padding: var(--space-4);
     width: 100%;
     height: 100%;
 }
@@ -45,10 +39,10 @@
 /*
  * Stage circolare del loader.
  * Contiene TUTTO: chicchi, logo, "PagaTu" ad arco, tagline.
- * Ogni misura interna è una % dello stage, così il blocco scala insieme.
+ * Ogni misura interna è una % dello stage, così il blocco scala insieme senza mai tagliarsi in alto o in basso.
  */
 .beanStage {
-    --stage: clamp(320px, 94vmin, 620px);
+    --stage: clamp(280px, min(88vw, 86dvh), 560px);
     position: relative;
     width: var(--stage);
     height: var(--stage);
@@ -65,8 +59,8 @@
 
 .bean {
     position: absolute;
-    width: 11%;
-    height: 11%;
+    width: 10%;
+    height: 10%;
     opacity: 0;
     transform: translate(-50%, -50%) rotate(var(--bean-rot, 0deg)) scale(0.2);
     animation: beanPop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -74,23 +68,22 @@
 }
 
 /*
- * Logo: centro ottico dello stage (42% in altezza) per lasciare
+ * Logo: centro ottico dello stage (34% in altezza) per lasciare
  * spazio ad arco titolo + tagline dentro la corona di chicchi.
  */
 .logo {
     position: absolute;
     left: 50%;
-    top: 38%;
+    top: 34%;
     z-index: 1;
-    width: 24%;
+    width: 22%;
     height: auto;
     transform: translate(-50%, -50%);
 }
 
 /*
  * Overlay SVG a coordinate fisse (200x200 = lo stage).
- * "PagaTu" corre su un arco di raggio 50 centrato sul logo:
- * accompagna il bordo inferiore restando perfettamente leggibile.
+ * "PagaTu" corre su un arco centrato sotto il logo, ben distanziato dalla tagline.
  */
 .arcSvg {
     position: absolute;
@@ -104,7 +97,7 @@
 
 .arcText {
     font-family: 'CustomFont', sans-serif;
-    font-size: 21px; /* unità del viewBox: scala con lo stage */
+    font-size: 20px; /* unità del viewBox: scala con lo stage */
     font-weight: 400;
     letter-spacing: 2.5px;
 }
@@ -124,25 +117,65 @@
 
 /*
  * Tagline dentro la corona, sotto l'arco del titolo.
- * Niente left/transform: inset orizzontale simmetrico -> resta centrata
- * a qualsiasi larghezza e l'animazione non può romperne il centraggio.
  */
 .tagline {
     position: absolute;
-    left: 21%;
-    right: 21%;
-    top: 73%;
+    left: 18%;
+    right: 18%;
+    top: 66%;
     z-index: 2;
     margin: 0;
-    font-size: max(0.95rem, calc(var(--stage) * 0.041));
+    font-size: max(0.9rem, calc(var(--stage) * 0.038));
     font-weight: 600;
-    color: var(--text-grey-light);
+    color: var(--text-secondary);
     letter-spacing: 0.01em;
     line-height: 1.25;
     text-align: center;
     text-wrap: balance;
     opacity: 0;
     animation: fadeInUp 700ms ease 900ms forwards;
+}
+
+.status {
+    position: absolute;
+    left: 18%;
+    right: 18%;
+    top: 74%;
+    z-index: 2;
+    margin: 0;
+    font-size: clamp(0.68rem, calc(var(--stage) * 0.022), 0.78rem);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--coffee-600);
+    text-align: center;
+    opacity: 0;
+    animation: fadeInUp 700ms ease 1100ms forwards;
+}
+
+.progressTrack {
+    position: absolute;
+    left: 30%;
+    right: 30%;
+    top: 80%;
+    z-index: 2;
+    height: 3px;
+    border-radius: 99px;
+    background: rgba(111, 78, 55, 0.14);
+    overflow: hidden;
+}
+
+.progressBar {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: var(--coffee-600);
+    animation: splashLoad 2500ms linear forwards;
+}
+
+@keyframes splashLoad {
+    to { width: 100%; }
 }
 
 @keyframes fadeInUp {
@@ -179,8 +212,14 @@
 
 @media (prefers-reduced-motion: reduce) {
     .arcLetter,
-    .tagline {
+    .tagline,
+    .status {
         opacity: 1;
+        animation: none;
+    }
+
+    .progressBar {
+        width: 100%;
         animation: none;
     }
 

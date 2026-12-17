@@ -4,18 +4,28 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import Root from './routes/root';
 import ErrorPage, { RouterErrorPage } from './components/error/error-page.jsx';
 import SplashScreen from '~/components/splash/splash-screen.jsx';
+import Home from '~/components/home/home.jsx';
 import RequireAuth from '~/components/auth/RequireAuth.jsx';
+import { COOKIE_PATH, LEGAL_NOTICE_PATH, PRIVACY_PATH, TERMS_PATH } from '~/utils/routes';
+import '@fontsource/outfit/400.css';
+import '@fontsource/outfit/600.css';
+import '@fontsource/outfit/700.css';
+import '@fontsource/outfit/800.css';
+import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
+import '@fortawesome/fontawesome-free/css/solid.min.css';
 import './styles/app.css';
 
-// Route-level code splitting: solo la splash screen (rotta "/") viene caricata
-// nel bundle iniziale. Le altre pagine vengono scaricate on-demand, riducendo
-// il JS da parsare/eseguire al primo caricamento.
-const Home = lazy(() => import('~/components/home/home.jsx'));
+// Home è nel bundle iniziale, così /home non aspetta un secondo chunk.
+// Le altre pagine restano scaricate on-demand.
 const Group = lazy(() => import('~/components/group/group.jsx'));
 const Invitation = lazy(() => import('~/components/invitation/invitation.jsx'));
 const ResetPswForm = lazy(() => import('~/components/resetPassword/resetPsw-form.jsx'));
 const VerifyEmail = lazy(() => import('~/components/verify-email/verify-email.jsx'));
 const AuthLanding = lazy(() => import('~/components/auth/AuthLanding.jsx'));
+const PrivacyPage = lazy(() => import('~/components/legal/privacy-page.jsx'));
+const CookiePage = lazy(() => import('~/components/legal/cookie-page.jsx'));
+const TermsPage = lazy(() => import('~/components/legal/terms-page.jsx'));
+const LegalNoticePage = lazy(() => import('~/components/legal/legal-notice-page.jsx'));
 
 const withSuspense = (element) => (
     <Suspense fallback={null}>
@@ -94,6 +104,22 @@ const router = createBrowserRouter([
             {
                 path: '/profile/payment-links',
                 element: <Navigate to="/home?settings=payments" replace />,
+            },
+            {
+                path: PRIVACY_PATH,
+                element: withSuspense(<PrivacyPage />),
+            },
+            {
+                path: COOKIE_PATH,
+                element: withSuspense(<CookiePage />),
+            },
+            {
+                path: TERMS_PATH,
+                element: withSuspense(<TermsPage />),
+            },
+            {
+                path: LEGAL_NOTICE_PATH,
+                element: withSuspense(<LegalNoticePage />),
             },
             {
                 path: '/errore-token',

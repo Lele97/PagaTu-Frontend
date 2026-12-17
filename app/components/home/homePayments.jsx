@@ -20,7 +20,14 @@ const HomePayments = React.memo(function HomePayments({
 }) {
 
     if (paymentsLoading) {
-        return <LoadingSpinner message="Caricamento pagamenti..." />
+        return (
+            <section className={styles.recentSection} aria-busy="true">
+                <div className={styles.sectionHeader}>
+                    <h2 className={styles.sectionTitle}>I tuoi pagamenti</h2>
+                </div>
+                <LoadingSpinner message="Caricamento pagamenti..." />
+            </section>
+        );
     }
 
     if (paymentsError) {

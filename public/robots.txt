@@ -1,6 +1,10 @@
 User-agent: *
 Allow: /
-Sitemap: https://pagatu.app/sitemap.xml
+Disallow: /invitation
+Disallow: /resetPassword
+Disallow: /verify-email
+Disallow: /errore-token
+Disallow: /error
+Disallow: /profile
 
-# Service Worker
-Allow: /sw.js
+Sitemap: https://pagatu.app/sitemap.xml

@@ -1,59 +1,42 @@
-import {useEffect, useState} from 'react';
+import { useState } from 'react';
 import signupStyles from '~/styles/signup.module.css';
+import sharedStyles from '~/styles/shared.module.css';
 import { forgotPassword } from '~/utils/apiService';
+import { email, required, useFormValidation } from '~/utils/useFormValidation';
+
+const FORGOT_FIELDS = {
+    email: [required, email],
+};
+
+const FORGOT_INITIAL = { email: '' };
 
 const ForgotPswForm = ({ onSwitchToLogin }) => {
     const [isLoading, setIsLoading] = useState(false);
-    const [email, setEmail] = useState('');
-    const [error, setError] = useState(null);
-    const [success, setSuccess] = useState(null);
+    const [success, setSuccess] = useState('');
+    const [error, setError] = useState('');
 
-    useEffect(() => {
-        if (error) {
-            const timer = setTimeout(() => {
-                setError(null);
-            }, 1000);
-            return () => clearTimeout(timer);
-        }
-    }, [error]);
-
-    useEffect(() => {
-        if (!success) {
-            return undefined;
-        }
-
-        const timer = setTimeout(() => {
-            onSwitchToLogin?.();
-        }, 2000);
-
-        return () => clearTimeout(timer);
-    }, [success, onSwitchToLogin]);
+    const { values, errors, touched, handleChange, handleBlur, validateAll } =
+        useFormValidation(FORGOT_FIELDS, FORGOT_INITIAL);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setError('');
+        setSuccess('');
+
+        if (!validateAll()) return;
+
         setIsLoading(true);
-        setError(null);
-        setSuccess(null);
-
         try {
-            const { status } = await forgotPassword(email);
+            const { ok, body } = await forgotPassword(values.email.trim());
 
-            switch (status) {
-                case 200:
-                    setSuccess('Richiesta inviata. Controlla la tua email: tornerai all\'accesso tra poco.');
-                    localStorage.setItem("email", email);
-                    break;
-                case 404:
-                    setError('Email non presente nel sistema');
-                    break;
-                case 429:
-                    setError('Troppe richieste al server. Riprova più tardi.');
-                    break;
-                default:
-                    throw new Error('Problema durante l\'invio. Riprovare più tardi');
+            if (!ok) {
+                setError(body?.message || 'Errore durante l’invio dell’email');
+                return;
             }
-        } catch (error) {
-            setError(error.message || 'Errore di connessione');
+
+            setSuccess('Email di reset inviata! Controlla la tua casella di posta.');
+        } catch {
+            setError('Errore di connessione. Riprova più tardi.');
         } finally {
             setIsLoading(false);
         }
@@ -67,35 +50,50 @@ const ForgotPswForm = ({ onSwitchToLogin }) => {
                     Inserisci l&apos;email con cui ti sei registrato: ti invieremo il link per reimpostare la password.
                 </p>
             </div>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} noValidate>
                 <div className={signupStyles.inputGroup}>
-                    <label htmlFor="forgot-email" className={signupStyles.label}>Email</label>
+                    <label htmlFor="forgot-email" className={signupStyles.label}>Email*</label>
                     <input
                         type="email"
                         id="forgot-email"
-                        className={signupStyles.inputField}
-                        placeholder="Inserisci la tua email"
-                        value={email}
-                        onChange={event => setEmail(event.target.value)}
+                        name="email"
+                        className={`${signupStyles.inputField} ${touched.email && errors.email ? sharedStyles.inputError : ''}`}
+                        placeholder="inserisci@email.com"
+                        value={values.email}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
                         required
                     />
+                    {touched.email && errors.email && (
+                        <span className={sharedStyles.fieldErrorText}>
+                            <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
+                            {errors.email}
+                        </span>
+                    )}
                 </div>
 
-                {error && <div className={signupStyles.errorMessage}>{error}</div>}
+                {error && <div className={sharedStyles.centralizedError}>{error}</div>}
                 {success && <div className={signupStyles.successMessage}>{success}</div>}
 
-                <button type="submit" className={signupStyles.submitButton} disabled={isLoading}>
-                    {isLoading ? 'Invio in corso...' : 'Invia'}
+                <button
+                    type="submit"
+                    className={`${signupStyles.submitButton} ${sharedStyles.pulseConfirm}`}
+                    disabled={isLoading}
+                >
+                    {isLoading ? 'Invio in corso...' : 'Invia link di reset'}
                 </button>
+
                 {onSwitchToLogin && (
                     <div className={signupStyles.loginLink}>
                         Hai già un account?{' '}
-                        <button type="button" onClick={onSwitchToLogin}>Accedi</button>
+                        <button type="button" onClick={onSwitchToLogin}>
+                            Torna al login
+                        </button>
                     </div>
                 )}
             </form>
         </>
     );
-}
+};
 
 export default ForgotPswForm;
