@@ -2,15 +2,17 @@
   <img src="public/pagaTu.svg" alt="PagaTu logo" width="140" />
 </p>
 
-<h1 align="center">PagaTu Frontend</h1>
+<h1 align="center">PagaTu — Frontend</h1>
 
 <p align="center">
   <strong>Il caffè che unisce il team.</strong><br />
+  Single-page application React per gestire turni, pagamenti e premi<br />
+  dei gruppi che si dividono il caffè al bar.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Branch-main-2ea44f?logo=github&logoColor=white" alt="Branch: main">
-  <img src="https://img.shields.io/badge/Status-Production%20Ready-6DB33F?logo=checkmarx&logoColor=white" alt="Status: Production Ready">
+  <img src="https://img.shields.io/badge/Branch-develop-f97583?logo=github&logoColor=white" alt="Branch: develop">
+  <img src="https://img.shields.io/badge/Status-In%20Development-f97583?logo=git&logoColor=white" alt="Status: In Development">
 </p>
 
 <p align="center">
@@ -214,7 +216,7 @@ Quattro provider, **due flussi diversi**.
 | **Google** | Identity Services: il credential arriva al callback JS, **nessun redirect** | `VITE_GOOGLE_CLIENT_ID` |
 | **GitHub** | authorization code: redirect a GitHub, ritorno su `/welcome?code=…` | `VITE_GITHUB_CLIENT_ID` |
 | **Discord** | authorization code, scope `identify email` | `VITE_DISCORD_CLIENT_ID` |
-| **Slack** | authorization code (OAuth v2), scope `identity.basic identity.email identity.team` | `VITE_SLACK_CLIENT_ID` |
+| **Slack** | authorization code (OAuth v2) | `VITE_SLACK_CLIENT_ID` |
 
 Il pulsante di un provider compare **solo se il suo client id è configurato**: si aggiunge un provider
 rendendo una riga in [`.env`](.env) e una voce in [`app/config/oauth.js`](app/config/oauth.js).
@@ -481,7 +483,6 @@ Elencati apertamente, così chi contribuisce sa dove intervenire.
 | **Notifiche** | nessun toast: i messaggi spariscono con un timeout | coda di notifiche |
 | **Service worker** | generato da `vite-plugin-pwa`, non più hand-written | allineare la strategia di update |
 | **Microsoft OAuth** | dichiarato in `CONTEXT.md`, non implementato | Authorization Code + PKCE, non implicit |
-| **Slack OAuth** | ✅ implementato (backend + frontend) | manutenzione e monitoraggio |
 | **Performance** | Lighthouse 59-69 sulle pagine | ridurre il lavoro sul main thread, `useMemo` dove serve |
 
 ### Storico dei bug
