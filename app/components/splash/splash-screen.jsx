@@ -108,7 +108,7 @@ const SplashScreen = () => {
                         focusable="false"
                     >
                         <defs>
-                            <path id="pagatuArc" d="M 42 76 A 58 58 0 0 0 158 76" fill="none" />
+                            <path id="pagatuArc" d="M 44 68 A 56 56 0 0 0 156 68" fill="none" />
                         </defs>
                         <text className={styles.arcText}>
                             <textPath href="#pagatuArc" startOffset="50%" textAnchor="middle">
@@ -126,6 +126,10 @@ const SplashScreen = () => {
                     </svg>
 
                     <p className={styles.tagline}>Il caffè che unisce il team</p>
+                    <p className={styles.status}>Apro il bancone</p>
+                    <div className={styles.progressTrack} aria-hidden="true">
+                        <span className={styles.progressBar} />
+                    </div>
                 </div>
             </div>
         </div>

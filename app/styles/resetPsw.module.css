@@ -3,23 +3,17 @@
  * Styling for password reset functionality and form
  */
 
-@font-face {
-    font-family: 'CustomFont';
-    src: url('/Oatlander.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-}
-
 /* ===============================================================================
    LAYOUT & CONTAINER
    ================================================================================ */
 
 .resetPswPage {
+    position: relative;
     min-height: 100vh;
-    background-color: var(--coffee-200);
+    background-color: var(--coffee-0);
     padding: 2rem 1rem;
     box-sizing: border-box;
+    overflow: hidden;
 }
 
 .container {
@@ -27,7 +21,9 @@
     display: flex;
     align-items: center;
     padding: 1rem;
-    background-color: var(--coffee-200);
+    position: relative;
+    z-index: 1;
+    background: transparent;
     flex-direction: column;
 }
 
@@ -45,15 +41,9 @@
    ================================================================================ */
 
 .logo {
-    max-width: 200px;
-    width: 50vmin;
+    width: 4.5rem;
     height: auto;
-    margin-bottom: 1rem;
-    transition: transform 0.3s ease, color 0.3s ease;
-}
-
-.logo:hover {
-    transform: scale(1.1);
+    margin-bottom: 0.35rem;
 }
 
 .appTitle {
@@ -61,14 +51,13 @@
     align-items: center;
     justify-content: center;
     gap: 0.25rem;
-    margin-top: -4rem;
-    margin-bottom: 3rem;
+    margin: 0 0 1.25rem;
 }
 
 .appTitle h1 {
     margin: 0;
     line-height: 1;
-    font-size: 5rem;
+    font-size: clamp(2rem, 6vw, 2.6rem);
     transition: transform 0.3s ease, color 0.3s ease;
     cursor: default;
 }
@@ -95,63 +84,53 @@
    ================================================================================ */
 
 .resetPswForm {
-    background-color: var(--coffee-0);
-    border-radius: 0.75rem;
+    background-color: var(--surface-card);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
     padding: 2rem;
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--shadow-lg);
     width: 100%;
-    max-width: 450px;
-    animation: fadeIn 0.6s ease;
+    max-width: 460px;
+    animation: fadeIn 0.5s ease;
     box-sizing: border-box;
 }
 
 .inputGroup {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 6px;
 }
 
 .title {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: var(--coffee-800);
-    margin-bottom: 1.5rem;
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--coffee-900);
+    margin: 0 0 1.25rem;
     text-align: center;
-    line-height: 1.3;
-}
-
-.formInput {
-    width: 100%;
-    padding: 0.75rem;
-    border: 1px solid var(--coffee-300);
-    border-radius: 0.5rem;
-    font-size: 1rem;
-    transition: border-color 0.2s ease;
-    box-sizing: border-box;
-}
-
-.formInput:focus {
-    outline: none;
-    border-color: var(--coffee-500);
-    box-shadow: 0 0 0 2px rgba(139, 92, 60, 0.2);
+    line-height: 1.2;
 }
 
 .inputField {
     width: 100%;
-    padding: 0.75rem 1rem;
-    border-radius: 0.5rem;
-    border: 1px solid var(--coffee-300);
-    background-color: var(--coffee-50);
-    font-size: 1rem;
-    transition: box-shadow 0.2s, border-color 0.2s;
+    min-height: 46px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(111, 78, 55, 0.18);
+    background-color: rgba(255, 255, 255, 0.9);
+    color: var(--text-primary);
+    font-size: 0.96rem;
+    font-weight: 500;
+    transition: box-shadow var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
     box-sizing: border-box;
-    line-height: 1.5;
+    line-height: 1.45;
 }
 
 .inputField:focus {
     outline: none;
     border-color: var(--coffee-600);
-    box-shadow: 0 0 0 3px rgba(111, 78, 55, 0.2);
+    box-shadow: 0 0 0 4px rgba(111, 78, 55, 0.1);
+    background-color: #ffffff;
 }
 
 .inputField:disabled {
@@ -160,35 +139,39 @@
 }
 
 .label {
-    font-weight: 500;
-    color: var(--coffee-700);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--coffee-800);
 }
 
 .form {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1rem;
 }
 
 .submitButton {
-    background-color: var(--coffee-600);
-    color: white;
+    background: linear-gradient(135deg, var(--coffee-600), var(--coffee-700));
+    color: var(--text-white);
     border: none;
-    border-radius: 8px;
-    padding: 0.75rem;
-    font-size: 1rem;
-    font-weight: 600;
+    border-radius: 16px;
+    min-height: 48px;
+    padding: 12px 18px;
+    font-size: 0.98rem;
+    font-weight: 700;
     cursor: pointer;
-    transition: background-color 0.2s;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast);
     margin-top: 0.5rem;
 }
 
 .submitButton:hover:not(:disabled) {
-    background-color: var(--coffee-700);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
 }
 
 .submitButton:disabled {
-    background-color: var(--coffee-400);
+    opacity: 0.65;
     cursor: not-allowed;
 }
 

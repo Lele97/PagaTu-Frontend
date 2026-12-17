@@ -1,8 +1,9 @@
 import React from 'react';
-import ModalWrapper from "~/components/shared/modalWrapper.jsx";
-import ModalButtons from "~/components/shared/modalButtons.jsx";
-import ErrorSuccessMessages from "~/components/shared/errorSuccessMessages.jsx";
+import ModalWrapper from '~/components/shared/modalWrapper.jsx';
+import ModalButtons from '~/components/shared/modalButtons.jsx';
+import ErrorSuccessMessages from '~/components/shared/errorSuccessMessages.jsx';
 import styles from '~/styles/group.module.css';
+import sharedStyles from '~/styles/shared.module.css';
 
 const DeleteGroupModal = React.memo(({
     groupName,
@@ -10,38 +11,33 @@ const DeleteGroupModal = React.memo(({
     confirmDeleteGroup,
     isDeleting,
     error,
-    successMessage
+    successMessage,
 }) => {
-
     return (
-        <ModalWrapper
-            title="Elimina il gruppo"
-            onClose={closeDeleteModal}
-        >
-
-            <p>
+        <ModalWrapper title="Elimina il gruppo" onClose={closeDeleteModal}>
+            <p className={sharedStyles.modalLeadText}>
                 Sei sicuro di voler eliminare il gruppo{' '}
                 <strong className={styles.groupName}>{groupName}</strong>?
             </p>
 
-            <p style={{ color: '#dc3545', fontSize: '0.9em', marginTop: '1rem' }}>
-                Questa azione non può essere annullata. Tutti i dati del gruppo verranno persi definitivamente.
-            </p>
+            <div className={sharedStyles.modalWarningBox}>
+                <i className="fa-solid fa-triangle-exclamation" aria-hidden="true" />
+                <span>
+                    Questa azione non può essere annullata. Tutti i dati del gruppo verranno persi definitivamente.
+                </span>
+            </div>
 
-            <ErrorSuccessMessages
-                error={error}
-                successMessage={successMessage} />
+            <ErrorSuccessMessages error={error} successMessage={successMessage} />
 
-
-            <ModalButtons onCancel={closeDeleteModal}
+            <ModalButtons
+                onCancel={closeDeleteModal}
                 isSubmitting={isDeleting}
                 submitText="Elimina Gruppo"
-                submitLoadingText="Eliminazione Gruppo"
+                submitLoadingText="Eliminazione..."
                 modalHaveForm={false}
                 onClick={confirmDeleteGroup}
-                isDelete={true}
+                isDelete
             />
-
         </ModalWrapper>
     );
 });

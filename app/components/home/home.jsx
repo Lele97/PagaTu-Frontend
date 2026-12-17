@@ -7,11 +7,11 @@ import HomeGroups from "~/components/home/homeGroups.jsx";
 import HomePayments from "~/components/home/homePayments.jsx";
 import HomeStatistics from "~/components/home/homeStatistics.jsx";
 import HomeAwards from "~/components/home/homeAwards.jsx";
-import SectionReveal from "~/components/shared/SectionReveal.jsx";
 import CoffeePatternIcons from "~/components/shared/CoffeePatternIcons.jsx";
 import { useSettings } from '~/context/SettingsContext.jsx';
 import { fetchCoffeeProfile } from '~/utils/apiService';
 import { ERROR_PATH, WELCOME_PATH } from '~/utils/routes';
+import { usePageMeta } from '~/hooks/usePageMeta';
 import { useGroup } from '~/context/GroupContext.jsx';
 import { clearRequestCache, createCachedFetcher } from '~/utils/api';
 import {
@@ -42,6 +42,11 @@ const PAYMENTS_PER_PAGE = 4;
 const initialPayload = { name: '', description: '' };
 
 const Home = () => {
+    usePageMeta({
+        title: 'Home • PagaTu',
+        description: 'I tuoi gruppi, i turni e i caffè pagati, in un colpo d’occhio.',
+        path: '/home',
+    });
 
     const [payload, setPayload] = useState(initialPayload);
     const [user, setUser] = useState(null);
@@ -118,7 +123,7 @@ const Home = () => {
         if (error) {
             const timer = setTimeout(() => {
                 setError(null);
-            }, 1000);
+            }, 3000);
 
             // Cleanup function to clear timeout if component unmounts or error changes
             return () => clearTimeout(timer);
@@ -128,9 +133,9 @@ const Home = () => {
     const isAnyModalOpen = showAddGroupModal || userSettingsOpen;
 
     useEffect(() => {
-        document.body.style.overflow = isAnyModalOpen ? 'hidden' : 'unset';
+        document.body.style.overflow = isAnyModalOpen ? 'hidden' : 'auto';
         return () => {
-            document.body.style.overflow = 'unset';
+            document.body.style.overflow = 'auto';
         };
     }, [isAnyModalOpen]);
 
@@ -403,48 +408,48 @@ const Home = () => {
 
             <div className={styles.container}>
 
-                <Header user={user} logout={logout} avatarKey={avatarKey} />
-
                 <main className={styles.main}>
+                    <Header user={user} logout={logout} avatarKey={avatarKey} embedded />
 
                     <HomeHeader user={user} groupsCount={groups.length} />
 
                     <div className={styles.homeGrid}>
                         <div className={styles.homeMainCol}>
-                            <SectionReveal>
-                                <HomeGroups groups={getPaginatedGroups}
-                                    groupsLoading={groupsLoading}
-                                    groupsError={groupsError}
-                                    onRetry={onRetry}
-                                    addGroup={addGroup}
-                                    selectedGroup={selectedGroup}
-                                    handleGroupSelect={handleGroupSelect}
-                                    currentGroupPage={currentGroupPage}
-                                    getTotalGroupPages={totalGroupPages}
-                                    setCurrentGroupPage={setCurrentGroupPage}
-                                    currentUsername={user}
-                                />
-                            </SectionReveal>
+                            <HomeGroups groups={getPaginatedGroups}
+                                groupsLoading={groupsLoading}
+                                groupsError={groupsError}
+                                onRetry={onRetry}
+                                addGroup={addGroup}
+                                selectedGroup={selectedGroup}
+                                handleGroupSelect={handleGroupSelect}
+                                currentGroupPage={currentGroupPage}
+                                getTotalGroupPages={totalGroupPages}
+                                setCurrentGroupPage={setCurrentGroupPage}
+                                currentUsername={user}
+                            />
 
-                            <SectionReveal>
-                                <HomePayments onRetry={onRetry}
-                                    payments={getPaginatedPayments}
-                                    paymentsError={paymentsError}
-                                    currentPaymentPage={currentPaymentPage}
-                                    paymentsLoading={paymentsLoading}
-                                    getTotalPaymentPages={totalPaymentPages}
-                                    setCurrentPaymentPage={setCurrentPaymentPage} />
-                            </SectionReveal>
+                            <HomePayments onRetry={onRetry}
+                                payments={getPaginatedPayments}
+                                paymentsError={paymentsError}
+                                currentPaymentPage={currentPaymentPage}
+                                paymentsLoading={paymentsLoading}
+                                getTotalPaymentPages={totalPaymentPages}
+                                setCurrentPaymentPage={setCurrentPaymentPage} />
                         </div>
 
                         <aside className={styles.homeSidebar}>
-                            <SectionReveal className={styles.sidebarCard}>
-                                <HomeStatistics statistics={userStatistics} loading={statsLoading} />
-                            </SectionReveal>
+                            <div className={`${styles.sidebarCard} ${styles.sidebarCardStats}`}>
+                                <HomeStatistics
+                                    statistics={userStatistics}
+                                    loading={statsLoading}
+                                    groupsCount={groups.length}
+                                    groupsLoading={groupsLoading}
+                                />
+                            </div>
 
-                            <SectionReveal className={styles.sidebarCard}>
+                            <div className={`${styles.sidebarCard} ${styles.sidebarCardAwards}`}>
                                 <HomeAwards awards={userAwards} loading={awardsLoading} />
-                            </SectionReveal>
+                            </div>
                         </aside>
                     </div>
 

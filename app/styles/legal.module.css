@@ -1,0 +1,179 @@
+.page {
+    position: relative;
+    width: 100%;
+    min-height: 70vh;
+    padding: 2.25rem 1rem 3rem;
+    background: var(--coffee-0);
+    overflow: hidden;
+}
+
+.sheet {
+    position: relative;
+    z-index: 1;
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 2.1rem 2.3rem 1.6rem;
+    background: #fffefb;
+    border: 1px solid rgba(62, 44, 32, 0.18);
+    box-shadow: 0 16px 36px rgba(62, 44, 32, 0.08);
+    color: #2a1e16;
+    font-family: Georgia, "Iowan Old Style", Palatino, "Palatino Linotype", serif;
+    counter-reset: clause;
+}
+
+.letterhead {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.25rem;
+}
+
+.kicker {
+    margin: 0 0 0.35rem;
+    font-family: Outfit, "Segoe UI", sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--coffee-600);
+}
+
+.sheet h1 {
+    margin: 0;
+    font-family: Outfit, "Segoe UI", sans-serif;
+    font-size: 1.85rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--coffee-900);
+}
+
+.updated {
+    margin: 0.45rem 0 0;
+    font-size: 0.92rem;
+    color: #6f5a4c;
+}
+
+.mark {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+}
+
+.rule {
+    height: 0;
+    margin: 1.05rem 0 0.15rem;
+    border: 0;
+    border-top: 1px solid rgba(42, 30, 22, 0.55);
+    border-bottom: 3px solid rgba(42, 30, 22, 0.12);
+}
+
+.section {
+    margin-top: 1.35rem;
+}
+
+.section h2 {
+    margin: 0 0 0.4rem;
+    font-family: Outfit, "Segoe UI", sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--coffee-800);
+}
+
+.section h2::before {
+    counter-increment: clause;
+    content: counter(clause) ". ";
+    color: var(--coffee-600);
+}
+
+.section p,
+.section li {
+    color: #4a382c;
+    line-height: 1.65;
+    font-size: 1.02rem;
+}
+
+.section p {
+    margin: 0 0 0.7rem;
+}
+
+.section ul,
+.section ol {
+    margin: 0 0 0.7rem;
+    padding-left: 1.2rem;
+}
+
+.section a {
+    color: var(--coffee-800);
+    font-weight: 700;
+}
+
+.tableWrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 0 0 0.75rem;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.table th,
+.table td {
+    padding: 0.55rem 0.45rem;
+    border-bottom: 1px solid rgba(62, 44, 32, 0.14);
+    text-align: left;
+    vertical-align: top;
+}
+
+.table th {
+    font-family: Outfit, "Segoe UI", sans-serif;
+    color: var(--coffee-800);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.related {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.1rem;
+    margin-top: 1.75rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid rgba(62, 44, 32, 0.16);
+    font-family: Outfit, "Segoe UI", sans-serif;
+    font-size: 0.84rem;
+}
+
+.related a {
+    color: var(--coffee-700);
+    font-weight: 700;
+}
+
+.related a:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    .page {
+        padding: 1.25rem 0.75rem 2rem;
+    }
+
+    .sheet {
+        padding: 1.35rem 1.05rem 1.1rem;
+    }
+
+    .sheet h1 {
+        font-size: 1.5rem;
+    }
+
+    .mark {
+        width: 42px;
+        height: 42px;
+    }
+}
