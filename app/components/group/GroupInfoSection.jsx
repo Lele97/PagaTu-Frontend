@@ -4,7 +4,6 @@ import TurnIndicator from '~/components/group/TurnIndicator.jsx';
 import {
     formatPaymentStatus,
     formatRoundNumber,
-    formatSkipsRemaining,
 } from '~/utils/groupFormat';
 import {
     getMembers,
@@ -19,7 +18,19 @@ const statusClass = (status, myTurn) => {
     return styles.memberStatusPending;
 };
 
-const GroupInfoSection = memo(function GroupInfoSection({ group, currentUser, showLeave, onLeaveGroup, leavingGroup }) {
+const remainingSkipsLabel = (member, maxSkipPerMonth = 4) => {
+    const remaining = member?.monthlySkipsRemaining;
+    const max = member?.maxSkipPerMonth ?? maxSkipPerMonth;
+    return remaining == null ? `Max ${max} skip` : `${remaining} skip rimasti`;
+};
+
+const GroupInfoSection = memo(function GroupInfoSection({
+    group,
+    currentUser,
+    showLeave,
+    onLeaveGroup,
+    leavingGroup,
+}) {
     const members = getMembers(group);
     if (!members.length) return null;
 
@@ -30,59 +41,74 @@ const GroupInfoSection = memo(function GroupInfoSection({ group, currentUser, sh
 
     return (
         <section className={styles.groupInfoSection}>
-            <div className={`${styles.groupInfoHeader} ${styles.sectionHeader}`}>
-                <h2 className={styles.sectionTitle}>
-                    <i className="fa-solid fa-user-group" /> Membri e turno
+            <div className={styles.groupInfoHeader}>
+                <div className={styles.groupInfoTitleWrap}>
+                    <h2 className={styles.sectionTitle}>
+                        <i className="fa-solid fa-user-group" /> Membri e turno
+                    </h2>
                     {roundLabel && <span className={styles.roundBadge}>{roundLabel}</span>}
-                </h2>
+                </div>
+
                 <div className={styles.roundStats}>
-                    <span><i className="fa-solid fa-circle-check" /> {paid} pagati</span>
-                    <span><i className="fa-solid fa-hourglass-half" /> {pending} in attesa</span>
+                    <span className={styles.roundStatChip}>
+                        <i className="fa-solid fa-circle-check" /> {paid} pagati
+                    </span>
+                    <span className={styles.roundStatChip}>
+                        <i className="fa-solid fa-hourglass-half" /> {pending} in attesa
+                    </span>
                     {showLeave && (
                         <button
                             type="button"
                             onClick={onLeaveGroup}
-                            className={`${styles.leaveGroupHeaderBtn}`}
+                            className={styles.leaveGroupHeaderBtn}
                             disabled={leavingGroup}
                         >
-                            <i className="fa-solid fa-right-from-bracket" /> {leavingGroup ? 'Uscita...' : 'Lascia gruppo'}
+                            <i className="fa-solid fa-right-from-bracket" />
+                            {leavingGroup ? 'Uscita...' : 'Lascia gruppo'}
                         </button>
                     )}
                 </div>
             </div>
 
-            {currentTurn && (
-                <div className={styles.turnBanner}>
-                    <i className="fa-solid fa-mug-hot" />
-                    <span>
-                        Turno di <strong>{currentTurn}</strong>
-                        {currentTurn === currentUser && ' — tocca a te!'}
-                    </span>
-                </div>
-            )}
-
-            <TurnIndicator members={members} />
+            <div className={styles.turnSpotlight}>
+                {currentTurn && (
+                    <div className={styles.turnBanner}>
+                        <span className={styles.turnBannerIcon} aria-hidden="true">
+                            <i className="fa-solid fa-mug-hot" />
+                        </span>
+                        <div className={styles.turnBannerText}>
+                            <span className={styles.turnBannerLabel}>Turno attuale</span>
+                            <span className={styles.turnBannerValue}>
+                                <strong>@{currentTurn}</strong>
+                                {currentTurn === currentUser ? ' — tocca a te offrire!' : ''}
+                            </span>
+                        </div>
+                    </div>
+                )}
+                <TurnIndicator members={members} />
+            </div>
 
             <div className={styles.membersList}>
                 {members.map((member) => (
-                    <div key={member.username} className={styles.memberRow}>
+                    <div
+                        key={member.username}
+                        className={`${styles.memberRow} ${member.myTurn ? styles.memberRowActive : ''}`}
+                    >
                         <div className={styles.memberMain}>
                             <div className={`${styles.memberAvatar} ${member.myTurn ? styles.memberAvatarActive : ''}`}>
                                 {memberInitial(member)}
                             </div>
-                            <div>
+                            <div className={styles.memberIdentity}>
                                 <div className={styles.memberName}>
-                                    {memberDisplayName(member)}
+                                    <span className={styles.memberDisplayName}>{memberDisplayName(member)}</span>
                                     {member.username === currentUser && (
-                                        <span className={styles.youBadge}>tu</span>
+                                        <span className={styles.youBadge}>Tu</span>
                                     )}
                                     {member.isAdmin && (
-                                        <span className={styles.adminBadge}>admin</span>
+                                        <span className={styles.adminBadge}>Admin</span>
                                     )}
                                 </div>
-                                <div className={styles.memberMeta}>
-                                    @{member.username}
-                                </div>
+                                <div className={styles.memberMeta}>@{member.username}</div>
                             </div>
                         </div>
                         <div className={styles.memberStats}>
@@ -90,7 +116,7 @@ const GroupInfoSection = memo(function GroupInfoSection({ group, currentUser, sh
                                 {member.myTurn ? 'Turno attivo' : formatPaymentStatus(member.status)}
                             </span>
                             <span className={styles.memberSkip}>
-                                {formatSkipsRemaining(member, group.maxSkipPerMonth)}
+                                {remainingSkipsLabel(member, group.maxSkipPerMonth)}
                             </span>
                         </div>
                     </div>

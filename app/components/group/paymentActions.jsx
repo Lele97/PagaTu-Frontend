@@ -1,7 +1,7 @@
-import React from "react";
-import styles from "~/styles/group.module.css";
-import { formatPayForRemaining, formatSkipsRemaining } from "~/utils/groupFormat";
-import { fa } from "~/utils/icons";
+import React from 'react';
+import styles from '~/styles/group.module.css';
+import sharedStyles from '~/styles/shared.module.css';
+import { fa } from '~/utils/icons';
 
 const ACTION_ICONS = {
     'Registra Pagamento': 'cash-register',
@@ -9,42 +9,50 @@ const ACTION_ICONS = {
     'Paga per un amico': 'user-plus',
 };
 
+const remainingValue = (remaining, max) => (remaining != null ? remaining : `max ${max}`);
+
 const PaymentActions = React.memo(function PaymentActions({
-                                                              myTurn,
-                                                              canPayFor = true,
-                                                              maxSkipPerMonth = 4,
-                                                              maxPayForPerMonth = 4,
-                                                              myMembership,
-                                                              currentTurnUsername,
-                                                              currentTurnDisplayName,
-                                                              onRegisterPayment,
-                                                              onSkipPayment,
-                                                              onPayForFriend,
-                                                              paidCount = 0,
-                                                              pendingCount = 0,
-                                                          }) {
+    myTurn,
+    canPayFor = true,
+    maxSkipPerMonth = 4,
+    maxPayForPerMonth = 4,
+    myMembership,
+    currentTurnUsername,
+    currentTurnDisplayName,
+    onRegisterPayment,
+    onSkipPayment,
+    onPayForFriend,
+    paidCount = 0,
+    pendingCount = 0,
+}) {
     const payForRemaining = myMembership?.monthlyPayForRemaining;
+    const skipsRemaining = myMembership?.monthlySkipsRemaining;
     const payForDisabled = !canPayFor || payForRemaining === 0;
 
-    const payForAction = {
-        label: 'Paga per un amico',
-        onClick: onPayForFriend,
-        disabled: payForDisabled,
-    };
-
-    const actions = myTurn
-        ? [
-            {label: 'Registra Pagamento', onClick: onRegisterPayment, disabled: false},
-            {label: 'Salta Pagamento', onClick: onSkipPayment, disabled: myMembership?.monthlySkipsRemaining === 0},
-            payForAction,
-        ]
-        : [
-            {label: 'Registra Pagamento', onClick: onRegisterPayment, disabled: true},
-            {label: 'Salta Pagamento', onClick: onSkipPayment, disabled: true},
-            payForAction,
-        ];
+    const actions = [
+        {
+            label: 'Registra Pagamento',
+            onClick: onRegisterPayment,
+            disabled: !myTurn,
+            primary: myTurn,
+        },
+        {
+            label: 'Salta Pagamento',
+            onClick: onSkipPayment,
+            disabled: !myTurn || skipsRemaining === 0,
+            primary: false,
+        },
+        {
+            label: 'Paga per un amico',
+            onClick: onPayForFriend,
+            disabled: payForDisabled,
+            primary: false,
+        },
+    ];
 
     const turnLabel = currentTurnDisplayName || currentTurnUsername;
+    const totalInRound = paidCount + pendingCount;
+    const progressPct = totalInRound > 0 ? Math.round((paidCount / totalInRound) * 100) : 0;
 
     return (
         <div className={styles.actionsCard}>
@@ -52,46 +60,70 @@ const PaymentActions = React.memo(function PaymentActions({
                 <h2 className={styles.sectionTitle}>
                     <i className="fa-solid fa-bolt" /> Azioni
                 </h2>
+                <span className={`${styles.turnStateBadge} ${myTurn ? styles.turnStateBadgeActive : ''}`}>
+                    {myTurn ? 'Il tuo turno' : 'In attesa'}
+                </span>
             </div>
-            <h3 className={styles.actionsCardHeading}>
-                {myTurn ? 'È il tuo turno di pagare il caffè' : 'Non è il tuo turno di pagare il caffè'}
-            </h3>
-            {myTurn ? (
-                <p className={styles.actionsCardHint}>Puoi registrare il pagamento o saltare il turno.</p>
-            ) : turnLabel ? (
-                <p className={styles.actionsCardHint}>Turno attuale: <strong>{turnLabel}</strong>. Attendi il tuo turno per pagare.</p>
-            ) : (
-                <p className={styles.actionsCardHint}>Attendi il tuo turno per effettuare un pagamento.</p>
-            )}
-            <p className={styles.turnHint}>
-                {formatSkipsRemaining(myMembership, maxSkipPerMonth)}
-            </p>
-            {canPayFor && (
-                <p className={styles.turnHint}>
-                    {formatPayForRemaining(myMembership, maxPayForPerMonth)}
+
+            <div className={styles.actionsStatusBox}>
+                <h3 className={styles.actionsCardHeading}>
+                    {myTurn ? 'Tocca a te offrire il caffè!' : 'Non è il tuo turno'}
+                </h3>
+                <p className={styles.actionsCardHint}>
+                    {myTurn
+                        ? 'Registra il pagamento o usa uno skip se non puoi offrire ora.'
+                        : turnLabel
+                            ? <>Sta offrendo <strong>{turnLabel}</strong>. Puoi comunque coprire un amico.</>
+                            : 'Attendi il tuo turno per registrare il pagamento.'}
                 </p>
-            )}
+            </div>
+
+            <div className={styles.allowanceRow}>
+                <div className={styles.allowanceChip}>
+                    <span className={styles.allowanceLabel}>Skip mese</span>
+                    <strong className={styles.allowanceValue}>
+                        {remainingValue(skipsRemaining, maxSkipPerMonth)}
+                    </strong>
+                </div>
+                {canPayFor && (
+                    <div className={styles.allowanceChip}>
+                        <span className={styles.allowanceLabel}>Paga per</span>
+                        <strong className={styles.allowanceValue}>
+                            {remainingValue(payForRemaining, maxPayForPerMonth)}
+                        </strong>
+                    </div>
+                )}
+            </div>
+
             <div className={styles.actionButtons}>
-                {actions.map(({label, onClick, disabled}, i) => (
+                {actions.map(({ label, onClick, disabled, primary }) => (
                     <button
-                        key={i}
+                        type="button"
+                        key={label}
                         onClick={onClick}
                         disabled={disabled}
-                        className={styles.actionButton}
+                        className={`${styles.actionButton} ${primary ? `${styles.actionButtonPrimary} ${sharedStyles.pulseConfirm}` : ''}`}
                     >
-                        <i className={fa(ACTION_ICONS[label])} />
-                        {label}
+                        <span className={styles.actionIconBadge} aria-hidden="true">
+                            <i className={fa(ACTION_ICONS[label])} />
+                        </span>
+                        <span className={styles.actionButtonText}>{label}</span>
+                        <i className={`fa-solid fa-chevron-right ${styles.actionChevron}`} aria-hidden="true" />
                     </button>
                 ))}
             </div>
 
             <div className={styles.roundSummaryCard}>
-                <div className={styles.roundSummaryTitle}>Round attuale</div>
-                <div className={styles.roundSummaryRow}>
-                    <span>Pagati</span><strong>{paidCount}</strong>
+                <div className={styles.roundSummaryHeader}>
+                    <span className={styles.roundSummaryTitle}>Round attuale</span>
+                    <span className={styles.roundSummaryRatio}>{paidCount}/{totalInRound || 0}</span>
                 </div>
-                <div className={styles.roundSummaryRow}>
-                    <span>In attesa</span><strong>{pendingCount}</strong>
+                <div className={styles.roundProgressTrack} aria-hidden="true">
+                    <span className={styles.roundProgressFill} style={{ width: `${progressPct}%` }} />
+                </div>
+                <div className={styles.roundSummaryCounts}>
+                    <span>Pagati: <strong>{paidCount}</strong></span>
+                    <span>In attesa: <strong>{pendingCount}</strong></span>
                 </div>
             </div>
         </div>

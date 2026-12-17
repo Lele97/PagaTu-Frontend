@@ -8,23 +8,26 @@
    ================================================================================ */
 
 .errorPage {
-    min-height: 100vh;
-    background: linear-gradient(135deg, var(--coffee-200) 0%, var(--coffee-300) 100%);
+    position: relative;
+    min-height: 70vh;
+    background: var(--coffee-0);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1rem 0.5rem;
+    padding: 2rem 1rem;
     box-sizing: border-box;
-    font-family: 'Segoe UI', sans-serif;
     color: var(--coffee-900);
+    overflow: hidden;
 }
 
 .logo {
-    width: 15rem;
+    width: 5.5rem;
     height: auto;
 }
 
 .errorContainer {
+    position: relative;
+    z-index: 1;
     background: var(--surface-card, var(--surface-main));
     border-radius: 0.75rem;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
@@ -44,7 +47,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 4rem 0;
+    margin: 1.5rem 0;
     width: 100%;
     height: 30px;
 }
@@ -107,7 +110,7 @@
     color: var(--coffee-700);
     margin: 0;
     line-height: 1.2;
-    font-family: 'Segoe UI', sans-serif;
+    font-family: inherit;
 }
 
 .errorMessage {
@@ -116,7 +119,7 @@
     margin: 0;
     line-height: 1.5;
     max-width: 500px;
-    font-family: 'Segoe UI', sans-serif;
+    font-family: inherit;
 }
 
 .errorDetails {
@@ -136,7 +139,7 @@
     background-color: var(--coffee-100);
     border-radius: 0.5rem;
     transition: background-color 0.2s ease;
-    font-family: 'Segoe UI', sans-serif;
+    font-family: inherit;
 }
 
 .errorSummary:hover {
@@ -194,26 +197,14 @@
 }
 
 .support {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    background-color: var(--coffee-600);
-    color: #fff;
-    font-weight: 600;
-    border-radius: 0.5rem;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color 0.3s ease, transform 0.2s ease;
-    font-size: 1rem;
-    border: none;
+    color: var(--coffee-800);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 .support:hover {
-    background-color: var(--coffee-700);
-    transform: translateY(-2px);
-    color: #fff;
+    color: var(--coffee-900);
 }
 
 .support:active {
@@ -229,7 +220,7 @@
     color: var(--coffee-600);
     font-size: 1rem;
     line-height: 1.5;
-    font-family: 'Segoe UI', sans-serif;
+    font-family: inherit;
 }
 
 .coffeeMessage {
@@ -253,9 +244,7 @@
     }
 
     .logo {
-        width: 320px;
-        /* 4x smaller for mobile */
-        max-height: 320px;
+        width: 4.5rem;
     }
 
     .errorTitle {
@@ -284,8 +273,7 @@
     }
 
     .logo {
-        width: 240px;
-        max-height: 240px;
+        width: 4rem;
     }
 
     .errorTitle {

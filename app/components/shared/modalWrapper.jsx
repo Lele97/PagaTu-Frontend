@@ -25,6 +25,14 @@ const ModalWrapper = React.memo(({ children, onClose, title, wide = false }) => 
                 aria-modal="true"
                 aria-label={title || 'Modale'}
             >
+                <button
+                    type="button"
+                    className={sharedStyles.modalCloseBtn}
+                    onClick={onClose}
+                    aria-label="Chiudi modale"
+                >
+                    <i className="fa-solid fa-times" />
+                </button>
                 {title && <h2>{title}</h2>}
                 {children}
             </div>

@@ -2,18 +2,32 @@ import { useCallback, useEffect, useState } from 'react';
 import ModalWrapper from '~/components/shared/modalWrapper.jsx';
 import ModalButtons from '~/components/shared/modalButtons.jsx';
 import ErrorSuccessMessages from '~/components/shared/errorSuccessMessages.jsx';
+import ToggleSwitch from '~/components/shared/ToggleSwitch.jsx';
+import TapPillTabs from '~/components/shared/TapPillTabs.jsx';
 import { useSettings } from '~/context/SettingsContext.jsx';
 import styles from '~/styles/settings.module.css';
 import sharedStyles from '~/styles/shared.module.css';
-import { fetchGroupSettings, updateGroupSettings } from '~/utils/apiService';
+import {
+    fetchGroupSettings,
+    removeGroupMember,
+    updateGroupSettings,
+} from '~/utils/apiService';
 import { messageFromBody } from '~/utils/api';
-import { removeGroupMember } from '~/utils/apiService';
 
 const TABS = [
-    { id: 'general', label: 'Generale' },
-    { id: 'rules', label: 'Regole' },
-    { id: 'members', label: 'Membri' },
+    { id: 'general', label: 'Generale', icon: 'sliders' },
+    { id: 'rules', label: 'Regole', icon: 'scale-balanced' },
+    { id: 'members', label: 'Membri', icon: 'users' },
 ];
+
+const validateGroupName = (value) => {
+    const trimmed = (value || '').trim();
+    if (!trimmed) return 'Il nome del gruppo è obbligatorio';
+    if (trimmed.length < 6) return 'Deve contenere almeno 6 caratteri';
+    if (trimmed.length > 20) return 'Massimo 20 caratteri consentiti';
+    if (!/^\w+$/.test(trimmed)) return 'Solo lettere, numeri e underscore';
+    return '';
+};
 
 const GroupSettingsModal = ({
     groupName,
@@ -28,6 +42,7 @@ const GroupSettingsModal = ({
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [fieldErrors, setFieldErrors] = useState({});
 
     const [settings, setSettings] = useState({
         name: '',
@@ -43,6 +58,7 @@ const GroupSettingsModal = ({
         if (!groupName) return;
         setLoading(true);
         setError('');
+        setFieldErrors({});
         try {
             const data = await fetchGroupSettings(groupName);
             setSettings({
@@ -74,21 +90,41 @@ const GroupSettingsModal = ({
         setActiveTab(tabId);
         setError('');
         setSuccess('');
+        setFieldErrors({});
     };
 
     const handleSave = async (e) => {
         e.preventDefault();
-        setSaving(true);
         setError('');
+
+        if (activeTab === 'general') {
+            const nameErr = validateGroupName(settings.newGroupName);
+            if (nameErr) {
+                setFieldErrors({ newGroupName: nameErr });
+                return;
+            }
+        }
+
+        if (activeTab === 'rules' && settings.maxSkipPerRound !== '') {
+            const parsed = Number(settings.maxSkipPerRound);
+            if (!Number.isInteger(parsed) || parsed < 0) {
+                setFieldErrors({ maxSkipPerRound: 'Inserisci un numero intero maggiore o uguale a 0' });
+                return;
+            }
+        }
+
+        setFieldErrors({});
+        setSaving(true);
         try {
             const body = {
                 currentGroupName: groupName,
-                description: settings.description,
+                description: settings.description.trim(),
                 payForEnabled: settings.payForEnabled,
                 payForAdminOnly: settings.payForAdminOnly,
             };
-            if (settings.newGroupName && settings.newGroupName !== groupName) {
-                body.newGroupName = settings.newGroupName;
+            const nextName = settings.newGroupName.trim();
+            if (nextName && nextName !== groupName) {
+                body.newGroupName = nextName;
             }
             if (settings.maxSkipPerRound !== '') {
                 body.maxSkipPerRound = parseInt(settings.maxSkipPerRound, 10);
@@ -131,81 +167,113 @@ const GroupSettingsModal = ({
         switch (activeTab) {
             case 'general':
                 return (
-                    <form onSubmit={handleSave}>
+                    <form onSubmit={handleSave} noValidate>
                         <div className={styles.modalBody}>
-                            <div className={styles.field}>
+                            <div className={sharedStyles.formGroup}>
                                 <label htmlFor="groupName">Nome gruppo</label>
                                 <input
                                     id="groupName"
-                                    className={sharedStyles.formInput}
+                                    className={`${sharedStyles.formInput} ${fieldErrors.newGroupName ? sharedStyles.inputError : ''}`}
                                     value={settings.newGroupName}
-                                    onChange={(e) => setSettings((s) => ({ ...s, newGroupName: e.target.value }))}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        setSettings((s) => ({ ...s, newGroupName: val }));
+                                        if (fieldErrors.newGroupName) {
+                                            setFieldErrors((fe) => ({ ...fe, newGroupName: validateGroupName(val) }));
+                                        }
+                                    }}
+                                    onBlur={() => setFieldErrors((fe) => ({ ...fe, newGroupName: validateGroupName(settings.newGroupName) }))}
                                 />
+                                {fieldErrors.newGroupName && (
+                                    <span className={sharedStyles.fieldErrorText}>
+                                        <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
+                                        {fieldErrors.newGroupName}
+                                    </span>
+                                )}
                             </div>
-                            <div className={styles.field}>
+                            <div className={sharedStyles.formGroup}>
                                 <label htmlFor="description">Descrizione</label>
                                 <textarea
                                     id="description"
                                     className={sharedStyles.formInput}
                                     rows={3}
                                     value={settings.description}
+                                    placeholder="Descrivi il tuo gruppo caffè..."
                                     onChange={(e) => setSettings((s) => ({ ...s, description: e.target.value }))}
                                 />
+                            </div>
+
+                            <div className={styles.dangerZone}>
+                                <div className={styles.dangerZoneText}>
+                                    <strong>Zona pericolosa</strong>
+                                    <span>Elimina definitivamente questo gruppo e i suoi turni.</span>
+                                </div>
+                                <button
+                                    type="button"
+                                    className={styles.dangerBtn}
+                                    onClick={() => {
+                                        closeGroupSettings();
+                                        onDeleteGroup?.();
+                                    }}
+                                    disabled={saving}
+                                >
+                                    <i className="fa-solid fa-trash" aria-hidden="true" />
+                                    Elimina gruppo
+                                </button>
                             </div>
                         </div>
                         <ErrorSuccessMessages error={error} successMessage={success} />
                         <ModalButtons
                             modalHaveForm
                             isSubmitting={saving}
-                            submitText="Salva"
+                            submitText="Salva modifiche"
                             submitLoadingText="Salvataggio..."
                             onCancel={closeGroupSettings}
+                            pulse
                         />
-                        <button
-                            type="button"
-                            className={styles.dangerBtn}
-                            onClick={() => {
-                                closeGroupSettings();
-                                onDeleteGroup?.();
-                            }}
-                        >
-                            <i className="fa-solid fa-trash" /> Elimina gruppo
-                        </button>
                     </form>
                 );
 
             case 'rules':
                 return (
-                    <form onSubmit={handleSave}>
+                    <form onSubmit={handleSave} noValidate>
                         <div className={styles.modalBody}>
-                            <div className={styles.field}>
+                            <div className={sharedStyles.formGroup}>
                                 <label htmlFor="maxSkip">Max skip per giro (vuoto = illimitato)</label>
                                 <input
                                     id="maxSkip"
                                     type="number"
                                     min="0"
-                                    className={sharedStyles.formInput}
+                                    className={`${sharedStyles.formInput} ${fieldErrors.maxSkipPerRound ? sharedStyles.inputError : ''}`}
                                     value={settings.maxSkipPerRound}
-                                    onChange={(e) => setSettings((s) => ({ ...s, maxSkipPerRound: e.target.value }))}
+                                    placeholder="Es. 4"
+                                    onChange={(e) => {
+                                        setSettings((s) => ({ ...s, maxSkipPerRound: e.target.value }));
+                                        if (fieldErrors.maxSkipPerRound) {
+                                            setFieldErrors((fe) => ({ ...fe, maxSkipPerRound: '' }));
+                                        }
+                                    }}
                                 />
+                                {fieldErrors.maxSkipPerRound && (
+                                    <span className={sharedStyles.fieldErrorText}>
+                                        <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
+                                        {fieldErrors.maxSkipPerRound}
+                                    </span>
+                                )}
                             </div>
-                            <label className={styles.checkbox}>
-                                <input
-                                    type="checkbox"
-                                    checked={settings.payForEnabled}
-                                    onChange={(e) => setSettings((s) => ({ ...s, payForEnabled: e.target.checked }))}
-                                />
-                                Abilita &quot;paga per&quot;
-                            </label>
-                            <label className={styles.checkbox}>
-                                <input
-                                    type="checkbox"
-                                    checked={settings.payForAdminOnly}
-                                    onChange={(e) => setSettings((s) => ({ ...s, payForAdminOnly: e.target.checked }))}
-                                    disabled={!settings.payForEnabled}
-                                />
-                                Solo admin può usare &quot;paga per&quot;
-                            </label>
+                            <ToggleSwitch
+                                id="payForEnabled"
+                                checked={settings.payForEnabled}
+                                onChange={(v) => setSettings((s) => ({ ...s, payForEnabled: v }))}
+                                label="Abilita 'paga per un amico'"
+                            />
+                            <ToggleSwitch
+                                id="payForAdminOnly"
+                                checked={settings.payForAdminOnly}
+                                onChange={(v) => setSettings((s) => ({ ...s, payForAdminOnly: v }))}
+                                label="Solo admin può usare 'paga per'"
+                                disabled={!settings.payForEnabled}
+                            />
                         </div>
                         <ErrorSuccessMessages error={error} successMessage={success} />
                         <ModalButtons
@@ -214,6 +282,7 @@ const GroupSettingsModal = ({
                             submitText="Salva regole"
                             submitLoadingText="Salvataggio..."
                             onCancel={closeGroupSettings}
+                            pulse
                         />
                     </form>
                 );
@@ -224,18 +293,16 @@ const GroupSettingsModal = ({
                         <div className={styles.modalBody}>
                             <button
                                 type="button"
-                                className={styles.saveBtn}
-                                onClick={() => {
-                                    closeGroupSettings();
-                                    onInviteMember?.();
-                                }}
+                                className={`${sharedStyles.primaryButton} ${sharedStyles.groupButton} ${sharedStyles.pulseConfirm} ${styles.inviteActionBtn}`}
+                                onClick={onInviteMember}
+                                disabled={saving}
                             >
-                                <i className="fa-solid fa-user-plus" /> Invita membro
+                                <i className="fa-solid fa-user-plus" /> Invita nuovo membro
                             </button>
                             <div className={styles.memberList}>
                                 {settings.members.map((m) => (
                                     <div key={m.username} className={styles.memberRow}>
-                                        <div>
+                                        <div className={styles.memberIdentity}>
                                             <span className={styles.memberName}>{m.username}</span>
                                             {m.isAdmin && <span className={styles.memberBadge}>Admin</span>}
                                         </div>
@@ -246,6 +313,7 @@ const GroupSettingsModal = ({
                                                 onClick={() => removeMember(m.username)}
                                                 disabled={saving}
                                                 title="Rimuovi membro"
+                                                aria-label={`Rimuovi ${m.username}`}
                                             >
                                                 <i className="fa-solid fa-user-xmark" />
                                             </button>
@@ -260,6 +328,7 @@ const GroupSettingsModal = ({
                             submitText="Chiudi"
                             onClick={closeGroupSettings}
                             onCancel={closeGroupSettings}
+                            hideCancel
                         />
                     </>
                 );
@@ -271,18 +340,15 @@ const GroupSettingsModal = ({
 
     return (
         <ModalWrapper onClose={closeGroupSettings} title="Impostazioni gruppo" wide>
-            <nav className={styles.tabList} aria-label="Sezioni gruppo">
-                {TABS.map((tab) => (
-                    <button
-                        key={tab.id}
-                        type="button"
-                        className={`${styles.tabBtn} ${activeTab === tab.id ? styles.tabBtnActive : ''}`}
-                        onClick={() => switchTab(tab.id)}
-                    >
-                        {tab.label}
-                    </button>
-                ))}
-            </nav>
+            <div className={styles.tabsWrap}>
+                <TapPillTabs
+                    tabs={TABS}
+                    activeTab={activeTab}
+                    onChange={switchTab}
+                    ariaLabel="Sezioni gruppo"
+                    fullWidth
+                />
+            </div>
             {renderContent()}
         </ModalWrapper>
     );

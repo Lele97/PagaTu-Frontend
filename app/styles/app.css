@@ -3,7 +3,7 @@
  * Root CSS variables, shared fonts, animations, and base application wrapper styles
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap');
+/* Outfit è self-hosted tramite @fontsource/outfit, importato in main.jsx. */
 
 /* ===============================================================================
    CSS CUSTOM PROPERTIES (VARIABLES)
@@ -148,9 +148,18 @@ body,
     padding: 0;
 }
 
+@font-face {
+    font-family: 'Outfit Fallback';
+    src: local('Segoe UI'), local('Arial');
+    size-adjust: 104%;
+    ascent-override: 93%;
+    descent-override: 22%;
+    line-gap-override: 0%;
+}
+
 body {
     min-height: 100vh;
-    font-family: 'Outfit', 'Segoe UI', sans-serif;
+    font-family: 'Outfit', 'Outfit Fallback', 'Segoe UI', sans-serif;
     color: var(--text-primary);
     background:
         radial-gradient(circle at top left, rgba(216, 197, 179, 0.18), transparent 30%),
@@ -199,7 +208,9 @@ a {
     overflow-x: hidden;
 }
 
-.appWrapper>* {
+:where(.appWrapper > *) {
     position: relative;
     z-index: 1;
+    min-width: 0;
+    max-width: 100%;
 }

@@ -1,38 +1,44 @@
 /* ===============================================================================
    SHARED UI STYLES
-   Reusable styles for buttons, inputs, modals, feedback and loaders
-   ================================================================================ */
+   Reusable styles for buttons, inputs, modals, feedback, toggles, pill tabs
+   =============================================================================== */
 
 .modalOverlay {
     position: fixed;
     inset: 0;
-    background: rgba(42, 30, 22, 0.42);
+    background: rgba(42, 30, 22, 0.48);
     backdrop-filter: blur(10px);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 24px;
     z-index: 1100;
-    animation: fadeIn 0.28s ease;
+    animation: fadeIn 0.24s ease;
+    overflow-y: auto;
 }
 
 .modalContent {
-    width: min(100%, 560px);
-    background: var(--surface-main);
+    position: relative;
+    width: min(100%, 540px);
+    background: linear-gradient(165deg, rgba(255, 254, 248, 0.98) 0%, rgba(250, 247, 242, 0.96) 100%);
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
-    padding: 28px;
+    padding: 28px 28px 24px;
     color: var(--text-primary);
     backdrop-filter: blur(18px);
-    animation: slideUp 0.32s ease;
+    animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    max-height: min(90dvh, 760px);
+    overflow-y: auto;
+    box-sizing: border-box;
 }
 
 .modalContent h2 {
-    margin: 0 0 20px 0;
-    font-size: 1.6rem;
+    margin: 0 36px 20px 0;
+    font-size: 1.45rem;
     font-weight: 800;
-    color: var(--coffee-800);
+    letter-spacing: -0.02em;
+    color: var(--coffee-900);
     line-height: 1.2;
 }
 
@@ -40,62 +46,230 @@
     width: min(100%, 640px);
 }
 
+.modalLeadText {
+    margin: 0 0 16px;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+.modalWarningBox {
+    margin: 12px 0 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--error-bg);
+    border: 1px solid rgba(217, 75, 61, 0.22);
+    color: #a53228;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.45;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.modalNoteText {
+    margin: 12px 0 0;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    font-style: italic;
+    line-height: 1.45;
+}
+
+/* ===============================================================================
+   SHARED FORM ELEMENTS & VALIDATION
+   =============================================================================== */
+
+.formStack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.formGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 0;
+}
+
+.formGroup label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--coffee-800);
+}
+
 .formInput {
     width: 100%;
-    padding: 14px 16px;
+    min-height: 46px;
+    padding: 11px 14px;
     border-radius: 14px;
     border: 1.5px solid rgba(111, 78, 55, 0.18);
-    background: rgba(255, 255, 255, 0.82);
+    background: rgba(255, 255, 255, 0.9);
     color: var(--text-primary);
-    font-size: 0.98rem;
+    font-size: 0.96rem;
+    font-weight: 500;
+    line-height: 1.45;
+    box-sizing: border-box;
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
 }
 
 .formInput:focus {
     outline: none;
-    border-color: var(--coffee-500);
-    box-shadow: 0 0 0 4px rgba(111, 78, 55, 0.08);
-    background: rgba(255, 255, 255, 0.96);
+    border-color: var(--coffee-600);
+    box-shadow: 0 0 0 4px rgba(111, 78, 55, 0.1);
+    background: #ffffff;
+}
+
+.formInput:disabled {
+    background: var(--coffee-100);
+    color: var(--text-secondary);
+    cursor: not-allowed;
 }
 
 .formInput::placeholder {
     color: var(--text-soft);
+    font-weight: 400;
+}
+
+.inputError {
+    border-color: var(--error) !important;
+    background: rgba(217, 75, 61, 0.06) !important;
+}
+
+.inputError:focus {
+    border-color: var(--error) !important;
+    box-shadow: 0 0 0 4px rgba(217, 75, 61, 0.14) !important;
+    background: #ffffff !important;
+}
+
+.inputValid {
+    border-color: rgba(76, 175, 80, 0.55);
+}
+
+.fieldErrorText {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #b83227;
+    line-height: 1.35;
+    animation: fadeIn 0.18s ease;
+}
+
+.fieldErrorText i {
+    font-size: 0.78rem;
+    flex-shrink: 0;
+}
+
+.fieldHintText {
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    line-height: 1.35;
+}
+
+/* ===============================================================================
+   MODAL ACTION BUTTONS (bottom-aligned, harmonized with modal border-radius)
+   =============================================================================== */
+
+.modalActionRow {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-soft);
+}
+
+.modalActionRow .groupButton {
+    flex: 1;
+    border-radius: 16px;
 }
 
 .groupButton {
     min-height: 46px;
-    padding: 12px 18px;
+    padding: 11px 18px;
     border: none;
-    border-radius: 14px;
+    border-radius: 16px;
     font-weight: 700;
-    font-size: 0.96rem;
+    font-size: 0.94rem;
     cursor: pointer;
     transition: transform var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast), background var(--transition-fast);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
 }
 
 .groupButton:hover:not(:disabled) {
     transform: translateY(-2px);
 }
 
+.groupButton:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+}
+
 .groupButton:disabled {
-    opacity: 0.6;
+    opacity: 0.55;
     cursor: not-allowed;
 }
 
+.secondaryButton,
+.cancelButton {
+    background: var(--coffee-100);
+    color: var(--coffee-800);
+    border: 1px solid var(--border-soft);
+}
+
+.secondaryButton:hover:not(:disabled),
+.cancelButton:hover:not(:disabled) {
+    background: var(--coffee-200);
+}
+
+.primaryButton,
+.submitButton {
+    background: linear-gradient(135deg, var(--coffee-600), var(--coffee-700));
+    color: var(--text-white);
+    box-shadow: var(--shadow-sm);
+}
+
+.primaryButton:hover:not(:disabled),
+.submitButton:hover:not(:disabled) {
+    box-shadow: var(--shadow-md);
+}
+
+.deleteButton {
+    background: linear-gradient(135deg, #d94b3d, #b83227);
+    color: var(--text-white);
+    box-shadow: 0 6px 18px rgba(217, 75, 61, 0.24);
+}
+
+.deleteButton:hover:not(:disabled) {
+    box-shadow: 0 8px 22px rgba(217, 75, 61, 0.34);
+}
+
+/* ===============================================================================
+   FEEDBACK BANNERS
+   =============================================================================== */
+
 .errorMessageModal,
 .successMessage {
-    margin-top: 16px;
-    padding: 14px 16px;
-    border-radius: 16px;
-    font-size: 0.95rem;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 0.9rem;
     font-weight: 600;
     line-height: 1.45;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 10px;
     animation: fadeIn 0.2s ease;
 }
@@ -103,17 +277,33 @@
 .errorMessageModal {
     background: var(--error-bg);
     color: #a53228;
-    border: 1px solid rgba(217, 75, 61, 0.2);
+    border: 1px solid rgba(217, 75, 61, 0.22);
+    border-left: 4px solid var(--error);
 }
 
 .successMessage {
     background: var(--success-bg);
     color: #256b2c;
-    border: 1px solid rgba(76, 175, 80, 0.2);
+    border: 1px solid rgba(76, 175, 80, 0.24);
+    border-left: 4px solid var(--success);
+}
+
+.centralizedError {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--error-bg);
+    color: #a53228;
+    border: 1px solid rgba(217, 75, 61, 0.22);
+    border-left: 4px solid var(--error);
+    border-radius: 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.45;
+    animation: fadeIn 0.25s ease;
 }
 
 .loadingSpinner {
-    min-height: 220px;
+    min-height: 200px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -121,54 +311,14 @@
 }
 
 /* ===============================================================================
-   OPTIONAL SHARED HELPERS
-   ================================================================================ */
-
-.secondaryButton {
-    background: var(--coffee-100);
-    color: var(--coffee-800);
-    border: 1px solid var(--border-soft);
-}
-
-.primaryButton {
-    background: linear-gradient(135deg, var(--coffee-600), var(--coffee-700));
-    color: var(--text-white);
-    box-shadow: var(--shadow-sm);
-}
-
-/* ===============================================================================
-   ANIMATIONS
-   ================================================================================ */
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes slideUp {
-    from {
-        opacity: 0;
-        transform: translateY(18px) scale(0.98);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-/* ===============================================================================
    COFFEE SEPARATOR
-   ================================================================================ */
+   =============================================================================== */
 
 .separator {
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 3rem 0;
+    margin: 2.25rem 0;
     width: 100%;
     height: 30px;
 }
@@ -194,13 +344,13 @@
 }
 
 /* ===============================================================================
-   SPINNER (consolidated — UX_LAST H1 / fase 2)
-   ================================================================================ */
+   SPINNER
+   =============================================================================== */
 
 .spinner {
     width: 40px;
     height: 40px;
-    border: 4px solid var(--coffee-400);
+    border: 4px solid var(--coffee-300);
     border-top: 4px solid var(--coffee-600);
     border-radius: 50%;
     animation: spin 1s linear infinite;
@@ -208,8 +358,8 @@
 
 .spinnerText {
     color: var(--coffee-600);
-    font-weight: 500;
-    font-size: 1rem;
+    font-weight: 600;
+    font-size: 0.95rem;
 }
 
 .loadingSpinnerInner {
@@ -217,12 +367,12 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1rem;
+    gap: 0.85rem;
 }
 
 /* ===============================================================================
-   COFFEE PATTERN ICONS (decorazioni di sfondo fedeli al mockup)
-   ================================================================================ */
+   COFFEE PATTERN BACKGROUND
+   =============================================================================== */
 
 .coffeePattern {
     position: absolute;
@@ -233,17 +383,17 @@
     background-repeat: repeat;
     background-size: clamp(340px, 84vmin, 620px) clamp(340px, 84vmin, 620px);
     opacity: 0.8;
-    contain: strict;
+    contain: layout paint;
 }
 
 /* ===============================================================================
-   SECTION REVEAL (UX_LAST I1 / fase 7)
-   ================================================================================ */
+   SECTION REVEAL
+   =============================================================================== */
 
 .sectionReveal {
     opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 0.5s ease, transform 0.5s ease;
+    transform: translateY(16px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
 }
 
 .sectionRevealVisible {
@@ -251,23 +401,324 @@
     transform: translateY(0);
 }
 
+.summaryText {
+    color: var(--coffee-600);
+    margin: 0 0 1rem;
+    font-size: 0.95rem;
+}
+
+/* ===============================================================================
+   TOGGLE SQUASH SWITCH (replaces checkboxes with springy squash-and-stretch)
+   =============================================================================== */
+
+.toggleLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-size: 0.92rem;
+    color: var(--text-primary);
+    user-select: none;
+    position: relative;
+}
+
+.toggleLabelDisabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.toggleCheckbox {
+    position: absolute;
+    opacity: 0;
+    height: 0;
+    width: 0;
+    pointer-events: none;
+}
+
+.toggleSlider {
+    position: relative;
+    width: 48px;
+    height: 26px;
+    flex-shrink: 0;
+    background-color: var(--coffee-300);
+    border-radius: 999px;
+    box-shadow: inset 0 1px 3px rgba(42, 30, 22, 0.14);
+    transition: background-color 220ms ease, transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: inline-block;
+}
+
+.toggleSlider::after {
+    content: '';
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    top: 3px;
+    background-color: #ffffff;
+    border-radius: 999px;
+    box-shadow: 0 2px 5px rgba(42, 30, 22, 0.22);
+    transition:
+        transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        width 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.toggleLabel:active:not(.toggleLabelDisabled) .toggleSlider {
+    transform: scaleX(1.06) scaleY(0.92);
+}
+
+.toggleLabel:active:not(.toggleLabelDisabled) .toggleSlider::after {
+    width: 26px;
+}
+
+.toggleCheckbox:checked + .toggleSlider {
+    background-color: var(--coffee-600);
+}
+
+.toggleCheckbox:checked + .toggleSlider::after {
+    transform: translateX(22px);
+}
+
+.toggleLabel:active:not(.toggleLabelDisabled) .toggleCheckbox:checked + .toggleSlider::after {
+    transform: translateX(16px);
+    width: 26px;
+}
+
+.toggleCheckbox:focus-visible + .toggleSlider {
+    box-shadow: 0 0 0 3px rgba(111, 78, 55, 0.28);
+}
+
+.toggleCheckbox:disabled + .toggleSlider {
+    background-color: var(--coffee-200);
+    cursor: not-allowed;
+}
+
+.toggleLabelText {
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--text-secondary);
+}
+
+/* ===============================================================================
+   TAP PILL GLIDE (gliding pill indicator for menus & tabs)
+   =============================================================================== */
+
+.tapPill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    background: rgba(111, 78, 55, 0.08);
+    border: 1px solid rgba(111, 78, 55, 0.1);
+    border-radius: 16px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.tapPill::-webkit-scrollbar {
+    display: none;
+}
+
+.tapPillFull {
+    display: flex;
+    width: 100%;
+}
+
+.tapPillFull .tapPillBtn {
+    flex: 1;
+    justify-content: center;
+}
+
+.tapPillGlider {
+    position: absolute;
+    top: 5px;
+    left: 0;
+    height: calc(100% - 10px);
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--coffee-600), var(--coffee-700));
+    box-shadow: 0 4px 12px rgba(111, 78, 55, 0.24);
+    transition:
+        transform 340ms cubic-bezier(0.34, 1.38, 0.64, 1),
+        width 320ms cubic-bezier(0.34, 1.38, 0.64, 1),
+        opacity 180ms ease;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.tapPillBtn {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: none;
+    background: transparent;
+    padding: 9px 15px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--coffee-700);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 200ms ease, transform 160ms ease;
+}
+
+.tapPillBtn:hover:not(.tapPillBtnActive) {
+    color: var(--coffee-900);
+}
+
+.tapPillBtn:active {
+    transform: scale(0.97);
+}
+
+.tapPillBtnActive {
+    color: var(--text-white);
+}
+
+/* ===============================================================================
+   PULSE TO CONFIRM (creation & primary confirm buttons)
+   =============================================================================== */
+
+.pulseConfirm {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.pulseConfirm::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 0 rgba(255, 250, 245, 0.45);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pulseConfirm:hover:not(:disabled) {
+    animation: pulseConfirmGlow 1.6s ease-out infinite;
+}
+
+.pulseConfirm::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.36);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pulseConfirm:active:not(:disabled)::after,
+.pulseConfirm.confirming::after {
+    animation: pulseConfirmRipple 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pulseConfirmGlow {
+    0% {
+        box-shadow: 0 4px 14px rgba(111, 78, 55, 0.25), 0 0 0 0 rgba(111, 78, 55, 0.35);
+    }
+    70% {
+        box-shadow: 0 6px 18px rgba(111, 78, 55, 0.28), 0 0 0 10px rgba(111, 78, 55, 0);
+    }
+    100% {
+        box-shadow: 0 4px 14px rgba(111, 78, 55, 0.25), 0 0 0 0 rgba(111, 78, 55, 0);
+    }
+}
+
+@keyframes pulseConfirmRipple {
+    0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0.7;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(26);
+        opacity: 0;
+    }
+}
+
+/* ===============================================================================
+   MODAL CLOSE BUTTON
+   =============================================================================== */
+
+.modalCloseBtn {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 36px;
+    height: 36px;
+    background: rgba(111, 78, 55, 0.08);
+    border: none;
+    color: var(--coffee-700);
+    cursor: pointer;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.modalCloseBtn:hover {
+    background: rgba(111, 78, 55, 0.16);
+    transform: rotate(90deg);
+}
+
+/* ===============================================================================
+   KEYFRAMES
+   =============================================================================== */
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
 @keyframes spin {
     to { transform: rotate(360deg); }
 }
 
-@keyframes sectionFadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
+@media (max-width: 540px) {
+    .modalOverlay {
+        padding: 12px;
     }
-    to {
-        opacity: 1;
-        transform: translateY(0);
+
+    .modalContent {
+        padding: 22px 18px 18px;
+        border-radius: 22px;
+    }
+
+    .modalActionRow {
+        flex-direction: column-reverse;
+        gap: 8px;
+    }
+
+    .modalActionRow .groupButton {
+        width: 100%;
     }
 }
 
-.summaryText {
-    color: var(--coffee-600);
-    margin-bottom: 1rem;
-    font-size: 0.95rem;
+@media (prefers-reduced-motion: reduce) {
+    .pulseConfirm:hover:not(:disabled) {
+        animation: none;
+    }
+    .tapPillGlider,
+    .toggleSlider,
+    .toggleSlider::after {
+        transition-duration: 1ms;
+    }
 }

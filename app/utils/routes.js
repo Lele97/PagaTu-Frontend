@@ -7,6 +7,10 @@
 export const WELCOME_PATH = '/welcome';
 export const HOME_PATH = '/home';
 export const ERROR_PATH = '/error';
+export const PRIVACY_PATH = '/privacy';
+export const COOKIE_PATH = '/cookie';
+export const TERMS_PATH = '/termini';
+export const LEGAL_NOTICE_PATH = '/note-legali';
 
 export const groupPath = (groupName) => {
     if (!groupName) {
