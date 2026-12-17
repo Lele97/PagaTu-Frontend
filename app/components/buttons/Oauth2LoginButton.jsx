@@ -1,9 +1,38 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import styles from '~/styles/signup.module.css';
 import { messageFromBody } from '~/utils/api';
 import { loginWithGoogle } from '~/utils/apiService';
 import { ENABLED_OAUTH_PROVIDERS, buildAuthorizeUrl, providerCssSuffix } from '~/config/oauth';
+import { PRIVACY_PATH, TERMS_PATH } from '~/utils/routes';
 import { PROVIDER_ICONS } from './OAuthIcons';
+
+const GIS_SRC = 'https://accounts.google.com/gsi/client';
+
+let gisLoader;
+
+/**
+ * Scarica Google Identity Services una sola volta, e solo dopo un click
+ * esplicito su "Accedi con Google". Prima di quel gesto la pagina non
+ * contatta accounts.google.com.
+ */
+const loadGisScript = () => {
+    if (window.google?.accounts?.id) return Promise.resolve();
+    if (!gisLoader) {
+        gisLoader = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = GIS_SRC;
+            script.async = true;
+            script.onload = () => resolve();
+            script.onerror = () => {
+                gisLoader = undefined;
+                reject(new Error('Google non è raggiungibile. Riprova.'));
+            };
+            document.body.appendChild(script);
+        });
+    }
+    return gisLoader;
+};
 
 /**
  * Avvia il flusso di autorizzazione e lascia la SPA: il backend scambia il code
@@ -13,50 +42,6 @@ import { PROVIDER_ICONS } from './OAuthIcons';
 const startOAuthRedirect = (provider) => {
     sessionStorage.setItem('oauth_provider', provider.id);
     window.location.assign(buildAuthorizeUrl(provider));
-};
-
-/**
- * Carica Google Identity Services e monta il pulsante ufficiale dentro il
- * contenitore indicato. GIS non usa il redirect: il credential arriva
- * direttamente al callback JS.
- *
- * Il callback e' tenuto in un ref perche' l'effect dipenda solo dal client id:
- * altrimenti verrebbe ricreato a ogni render e rimonterebbe il pulsante.
- * Lo script non viene rimosso al cleanup perche' e' condiviso e idempotente.
- */
-const useGoogleIdentity = (containerRef, clientId, onCredential) => {
-    const onCredentialRef = useRef(onCredential);
-    onCredentialRef.current = onCredential;
-
-    useEffect(() => {
-        if (!clientId || !containerRef.current) return undefined;
-
-        const initGoogle = () => {
-            if (!window.google?.accounts?.id || !containerRef.current) return;
-            window.google.accounts.id.initialize({
-                client_id: clientId,
-                callback: ({ credential }) => onCredentialRef.current(credential),
-            });
-            window.google.accounts.id.renderButton(containerRef.current, {
-                theme: 'outline',
-                size: 'large',
-                width: 320,
-            });
-        };
-
-        if (window.google?.accounts?.id) {
-            initGoogle();
-            return undefined;
-        }
-
-        const script = document.createElement('script');
-        script.src = 'https://accounts.google.com/gsi/client';
-        script.async = true;
-        script.onload = initGoogle;
-        document.body.appendChild(script);
-
-        return undefined;
-    }, [clientId, containerRef]);
 };
 
 /**
@@ -73,6 +58,7 @@ const useGoogleIdentity = (containerRef, clientId, onCredential) => {
 const Oauth2LoginButton = ({ onLoginSuccess, withDivider = true }) => {
     const googleRef = useRef(null);
     const [error, setError] = useState('');
+    const [googlePhase, setGooglePhase] = useState('idle');
 
     const providers = ENABLED_OAUTH_PROVIDERS;
     const googleProvider = providers.find((p) => p.id === 'google');
@@ -101,7 +87,40 @@ const Oauth2LoginButton = ({ onLoginSuccess, withDivider = true }) => {
         }
     };
 
-    useGoogleIdentity(googleRef, googleProvider?.clientId, handleGoogleCredential);
+    const onGoogleCredentialRef = useRef(handleGoogleCredential);
+    onGoogleCredentialRef.current = handleGoogleCredential;
+
+    const activateGoogle = async () => {
+        if (googlePhase !== 'idle') return;
+        setError('');
+        setGooglePhase('loading');
+        try {
+            await loadGisScript();
+            setGooglePhase('ready');
+        } catch (err) {
+            setGooglePhase('idle');
+            setError(err.message || 'Google non è raggiungibile. Riprova.');
+        }
+    };
+
+    useEffect(() => {
+        if (googlePhase !== 'ready' || !googleProvider?.clientId || !googleRef.current) return undefined;
+        if (!window.google?.accounts?.id) return undefined;
+
+        const container = googleRef.current;
+        container.replaceChildren();
+        window.google.accounts.id.initialize({
+            client_id: googleProvider.clientId,
+            callback: ({ credential }) => onGoogleCredentialRef.current(credential),
+        });
+        window.google.accounts.id.renderButton(container, {
+            theme: 'outline',
+            size: 'large',
+            width: 320,
+        });
+
+        return undefined;
+    }, [googlePhase, googleProvider?.clientId]);
 
     if (providers.length === 0) return null;
 
@@ -119,22 +138,31 @@ const Oauth2LoginButton = ({ onLoginSuccess, withDivider = true }) => {
 
                 // Google usa l'overlay ufficiale di GIS, gli altri un semplice click.
                 if (provider.sdk === 'gis') {
+                    const googleLabel = googlePhase === 'loading'
+                        ? 'Connessione a Google...'
+                        : googlePhase === 'ready'
+                            ? 'Continua con Google'
+                            : `Accedi con ${provider.label}`;
                     return (
                         <div key={provider.id} className={styles.oauthGoogleWrap}>
                             <button
                                 type="button"
                                 className={`${styles.oauthSigninBtn} ${styles.oauthBtnGoogle}`}
-                                aria-label={`Accedi con ${provider.label}`}
+                                aria-label={googleLabel}
+                                onClick={activateGoogle}
+                                disabled={googlePhase === 'loading'}
                             >
                                 <span className={styles.oauthIconWrap}>
                                     <Icon />
                                 </span>
-                                <span>Accedi con {provider.label}</span>
+                                <span>{googleLabel}</span>
                             </button>
-                            <div
-                                ref={googleRef}
-                                className={styles.oauthGoogleOverlay}
-                            />
+                            {googlePhase === 'ready' && (
+                                <div
+                                    ref={googleRef}
+                                    className={styles.oauthGoogleOverlay}
+                                />
+                            )}
                         </div>
                     );
                 }
@@ -156,6 +184,9 @@ const Oauth2LoginButton = ({ onLoginSuccess, withDivider = true }) => {
             })}
 
             {error && <div className={styles.oauthError}>{error}</div>}
+            <p className={styles.oauthLegal}>
+                Continuando con un provider accetti le <Link to={TERMS_PATH}>Condizioni d&apos;uso</Link> e l&apos;<Link to={PRIVACY_PATH}>Informativa privacy</Link>.
+            </p>
         </div>
     );
 };

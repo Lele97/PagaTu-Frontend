@@ -31,12 +31,12 @@
     justify-content: center;
     padding: 1rem 0.5rem;
     box-sizing: border-box;
-    font-family: 'Segoe UI', sans-serif;
+    background: var(--coffee-0);
     color: var(--coffee-900);
 }
 
 .logo {
-    width: 15rem;
+    width: 5.5rem;
     height: auto;
 }
 
@@ -80,7 +80,7 @@
     display: flex;
     align-items: center;
     padding: 1rem;
-    background-color: var(--coffee-200);
+    background-color: var(--coffee-0);
     flex-direction: column;
 }
 
@@ -211,6 +211,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
 }
 
 /* ===============================================================================
@@ -494,7 +495,7 @@
     margin: 0;
     line-height: 1.5;
     max-width: 500px;
-    font-family: 'Segoe UI', sans-serif;
+    font-family: inherit;
 }
 
 /* Tablet Landscape: specific adjustments */
@@ -510,5 +511,16 @@
     .appTitle {
         margin-top: -3rem;
         margin-bottom: 2rem;
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }

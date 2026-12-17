@@ -2,20 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import authStyles from '~/styles/auth.module.css';
 import signupStyles from '~/styles/signup.module.css';
+import sharedStyles from '~/styles/shared.module.css';
 import { messageFromBody } from '~/utils/api';
 import { login, loginWithGithub, loginWithDiscord, resendVerification as resendVerificationEmail } from '~/utils/apiService';
 import { HOME_PATH, invitationPath } from '~/utils/routes';
 import { readPendingInvitation } from '~/utils/invitation';
 import { callbackUrl, providerLabel } from '~/config/oauth';
 import Oauth2LoginButton from '~/components/buttons/Oauth2LoginButton';
+import { useFormValidation, required } from '~/utils/useFormValidation';
 
-/**
- * Rende leggibile un fallimento del login OAuth.
- *
- * Un 503 puo' arrivare da due layer diversi e la sola parola "503" non basta:
- * il fallback del gateway ha il body {"error":"Authentication Service Unavailable"},
- * mentre auth-service risponde con il suo ErrorResponse (che contiene timestamp).
- */
 const describeOauthFailure = (status, body, label) => {
     const message = messageFromBody(body, `Login ${label} non riuscito (HTTP ${status}).`);
 
@@ -27,20 +22,29 @@ const describeOauthFailure = (status, body, label) => {
     return message;
 };
 
-/**
- * Scambio del code con il backend. Ogni provider autorizzato via redirect
- * espone la sua funzione; aggiungerne uno significa una riga in questa mappa.
- * GitHub e Discord condividono lo stesso flusso (code + redirectUri).
- */
 const CODE_EXCHANGE = {
     github: loginWithGithub,
     discord: loginWithDiscord,
 };
 
+// Fuori dal componente: riferimento stabile tra i render
+const LOGIN_FIELDS = {
+    username: [required],
+    password: [required],
+};
+const LOGIN_INITIAL = { username: '', password: '' };
+
 const LoginForm = ({ onSwitchToForgot }) => {
-    const [credentials, setCredentials] = useState({ username: '', password: '' });
     const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [showResend, setShowResend] = useState(false);
+    const [resendEmail, setResendEmail] = useState('');
+    const [resendStatus, setResendStatus] = useState('');
+    const oauthCallbackHandled = useRef(false);
     const navigate = useNavigate();
+
+    const { values, errors, touched, handleChange, handleBlur, validateAll } =
+        useFormValidation(LOGIN_FIELDS, LOGIN_INITIAL);
 
     const handleLoginSuccess = (userData, authToken) => {
         localStorage.setItem('authToken', authToken);
@@ -61,17 +65,14 @@ const LoginForm = ({ onSwitchToForgot }) => {
         navigate(HOME_PATH);
     };
 
-    // Callback OAuth: torna su /welcome?code=... (o ?error=... se l'utente
-    // nega l'accesso). Lo scambio del code lo fa il backend.
-    // Il ref serve perche' in sviluppo React StrictMode monta due volte gli
-    // effect: senza guardia il code verrebbe scambiato due volte.
+    // Callback OAuth: /welcome?code=... oppure ?error=...
+    // Il ref evita il doppio scambio del code con StrictMode.
     useEffect(() => {
         const params = new URLSearchParams(window.location.search);
         const code = params.get('code');
         const oauthError = params.get('error');
         const oauthErrorDescription = params.get('error_description');
 
-        // Consumato dal click del pulsante prima di lasciare la SPA.
         const provider = sessionStorage.getItem('oauth_provider');
 
         if (oauthCallbackHandled.current) return;
@@ -86,8 +87,6 @@ const LoginForm = ({ onSwitchToForgot }) => {
 
         oauthCallbackHandled.current = true;
         sessionStorage.removeItem('oauth_provider');
-
-        // Rimuovi code/error dall'URL prima di proseguire.
         window.history.replaceState(null, '', window.location.pathname);
 
         const label = providerLabel(provider);
@@ -103,7 +102,6 @@ const LoginForm = ({ onSwitchToForgot }) => {
         }
 
         const redirectUri = callbackUrl();
-
         setIsLoading(true);
 
         CODE_EXCHANGE[provider](code, redirectUri)
@@ -122,37 +120,35 @@ const LoginForm = ({ onSwitchToForgot }) => {
             .finally(() => {
                 setIsLoading(false);
             });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    // Utente già autenticato: redirect
     useEffect(() => {
         const authToken = localStorage.getItem('authToken');
-        if (!authToken) {
-            return;
-        }
+        if (!authToken) return;
 
         const pending = readPendingInvitation();
         navigate(pending ? invitationPath(pending) : HOME_PATH);
     }, [navigate]);
 
+    // Nasconde l'errore dopo 3 secondi
     useEffect(() => {
         if (!error) return;
         const timer = setTimeout(() => setError(''), 3000);
         return () => clearTimeout(timer);
     }, [error]);
 
-    const handleChange = (e) => {
-        const { id, value } = e.target;
-        setCredentials((prev) => ({ ...prev, [id]: value }));
-        if (error) setError('');
-    };
-
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setIsLoading(true);
         setError('');
 
+        // Sincrona: valida tutto e marca i campi come touched
+        if (!validateAll()) return;
+
+        setIsLoading(true);
         try {
-            const { ok, body } = await login(credentials);
+            const { ok, body } = await login(values);
 
             if (!ok) {
                 const errorMsg = messageFromBody(body, 'Login non riuscito. Controlla le credenziali.');
@@ -186,29 +182,38 @@ const LoginForm = ({ onSwitchToForgot }) => {
         }
     };
 
+    const fieldClass = (name) =>
+        touched[name] && errors[name]
+            ? `${signupStyles.inputField} ${sharedStyles.inputError}`
+            : signupStyles.inputField;
+
     return (
         <div>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} noValidate>
                 <div className={signupStyles.inputGroup}>
-                    <label htmlFor="username" className={signupStyles.label}>
-                        Username*
-                    </label>
+                    <label htmlFor="username" className={signupStyles.label}>Username*</label>
                     <input
                         type="text"
                         id="username"
+                        name="username"
                         placeholder="Il tuo username"
-                        value={credentials.username}
+                        value={values.username}
                         onChange={handleChange}
-                        required
+                        onBlur={handleBlur}
                         disabled={isLoading}
+                        className={fieldClass('username')}
                     />
+                    {touched.username && errors.username && (
+                        <span className={sharedStyles.fieldErrorText}>
+                            <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
+                            {errors.username}
+                        </span>
+                    )}
                 </div>
 
                 <div className={signupStyles.inputGroup}>
                     <div className={authStyles.passwordHeader}>
-                        <label htmlFor="password" className={signupStyles.label}>
-                            Password*
-                        </label>
+                        <label htmlFor="password" className={signupStyles.label}>Password*</label>
                         {onSwitchToForgot && (
                             <button
                                 type="button"
@@ -222,25 +227,29 @@ const LoginForm = ({ onSwitchToForgot }) => {
                     <input
                         type="password"
                         id="password"
-                        className={signupStyles.inputField}
+                        name="password"
                         placeholder="••••••••"
-                        autoComplete="current-password"
-                        value={credentials.password}
+                        value={values.password}
                         onChange={handleChange}
-                        required
+                        onBlur={handleBlur}
                         disabled={isLoading}
+                        className={fieldClass('password')}
                     />
+                    {touched.password && errors.password && (
+                        <span className={sharedStyles.fieldErrorText}>
+                            <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
+                            {errors.password}
+                        </span>
+                    )}
                 </div>
 
                 {error && (
-                    <div className={signupStyles.errorMessage}>
-                        {error}
-                    </div>
+                    <div className={sharedStyles.centralizedError}>{error}</div>
                 )}
 
                 {showResend && (
                     <div className={authStyles.resendBox}>
-                        <p>Non hai ricevuto l&apos;email di verifica?</p>
+                        <p>Non hai ricevuto l'email di verifica?</p>
                         <input
                             type="email"
                             className={signupStyles.inputField}
@@ -257,7 +266,7 @@ const LoginForm = ({ onSwitchToForgot }) => {
 
                 <button
                     type="submit"
-                    className={signupStyles.submitButton}
+                    className={`${signupStyles.submitButton} ${sharedStyles.pulseConfirm}`}
                     disabled={isLoading}
                 >
                     {isLoading ? 'Accesso...' : 'Accedi'}

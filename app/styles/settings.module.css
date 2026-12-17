@@ -4,52 +4,31 @@
     gap: 16px;
     max-height: min(52vh, 420px);
     overflow-y: auto;
-    padding-right: 4px;
+    padding: 2px 4px 2px 2px;
     margin-bottom: 4px;
 }
 
+.tabsWrap {
+    margin-bottom: 18px;
+}
+
 .closeBtn {
-    width: 36px;
-    height: 36px;
-    border: none;
-    border-radius: 50%;
-    background: rgba(111, 78, 55, 0.08);
-    color: var(--coffee-700);
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(217, 75, 61, 0.2);
+    border-radius: 10px;
+    background: var(--error-bg);
+    color: #a53228;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.15s;
+    transition: background var(--transition-fast), transform var(--transition-fast);
 }
 
-.closeBtn:hover {
-    background: rgba(111, 78, 55, 0.14);
-}
-
-.tabList {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 0 0 16px;
-    border-bottom: 1px solid var(--border-soft);
-    margin-bottom: 16px;
-}
-
-.tabBtn {
-    border: none;
-    background: transparent;
-    padding: 8px 14px;
-    border-radius: 12px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
-}
-
-.tabBtnActive {
-    background: rgba(111, 78, 55, 0.1);
-    color: var(--coffee-800);
+.closeBtn:hover:not(:disabled) {
+    background: #ffe2df;
+    transform: scale(1.05);
 }
 
 .section {
@@ -66,7 +45,7 @@
 }
 
 .sectionHint {
-    margin: 0 0 12px;
+    margin: 0 0 4px;
     font-size: 0.9rem;
     color: var(--text-secondary);
     line-height: 1.5;
@@ -81,110 +60,14 @@
 .field label {
     font-size: 0.88rem;
     font-weight: 700;
-    color: var(--coffee-700);
-}
-
-.input {
-    width: 100%;
-    min-height: 46px;
-    padding: 12px 14px;
-    border-radius: 14px;
-    border: 1.5px solid rgba(111, 78, 55, 0.16);
-    background: rgba(255, 255, 255, 0.84);
-    color: var(--text-primary);
-    font-size: 0.95rem;
-    box-sizing: border-box;
-}
-
-.input:focus {
-    outline: none;
-    border-color: var(--coffee-500);
-    box-shadow: 0 0 0 4px rgba(111, 78, 55, 0.08);
-}
-
-.input:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.checkbox {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 0.92rem;
-    color: var(--text-primary);
-    cursor: pointer;
-}
-
-.saveBtn {
-    margin-top: 8px;
-    min-height: 48px;
-    border: none;
-    border-radius: 14px;
-    background: linear-gradient(135deg, var(--coffee-600), var(--coffee-700));
-    color: var(--text-white);
-    font-weight: 700;
-    cursor: pointer;
-    transition: opacity 0.15s;
-}
-
-.saveBtn:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-}
-
-.error {
-    padding: 12px 14px;
-    border-radius: 12px;
-    background: var(--error-bg);
-    color: #a53228;
-    font-size: 0.9rem;
-    font-weight: 600;
-}
-
-.success {
-    padding: 12px 14px;
-    border-radius: 12px;
-    background: var(--success-bg);
-    color: #256b2c;
-    font-size: 0.9rem;
-    font-weight: 600;
+    color: var(--coffee-800);
 }
 
 .loading {
-    padding: 24px 0;
+    padding: 28px 0;
     text-align: center;
     color: var(--text-secondary);
-}
-
-.avatarGrid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.avatarBtn {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    border: 2px solid transparent;
-    background: rgba(111, 78, 55, 0.08);
-    color: var(--coffee-700);
-    font-size: 1.3rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: border-color 0.15s, transform 0.15s;
-}
-
-.avatarBtn:hover {
-    transform: scale(1.05);
-}
-
-.avatarBtnActive {
-    border-color: var(--coffee-600);
-    background: rgba(111, 78, 55, 0.14);
+    font-weight: 600;
 }
 
 .memberList {
@@ -197,10 +80,16 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 14px;
+    padding: 10px 14px;
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.6);
+    background: var(--coffee-0);
     border: 1px solid var(--border-soft);
+}
+
+.memberIdentity {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .memberName {
@@ -209,23 +98,66 @@
 }
 
 .memberBadge {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    padding: 4px 8px;
+    text-transform: uppercase;
+    padding: 3px 8px;
     border-radius: 8px;
-    background: rgba(111, 78, 55, 0.1);
-    color: var(--coffee-700);
+    background: var(--coffee-600);
+    color: var(--text-white);
+}
+
+.dangerZone {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--error-bg);
+    border: 1px solid rgba(217, 75, 61, 0.22);
+}
+
+.dangerZoneText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.dangerZoneText strong {
+    font-size: 0.88rem;
+    color: #a53228;
+}
+
+.dangerZoneText span {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
 }
 
 .dangerBtn {
-    margin-top: 16px;
-    min-height: 44px;
-    border: 1px solid rgba(217, 75, 61, 0.35);
-    border-radius: 14px;
-    background: var(--error-bg);
-    color: #a53228;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #d94b3d, #b83227);
+    color: #ffffff;
+    font-size: 0.86rem;
     font-weight: 700;
     cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(217, 75, 61, 0.22);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.dangerBtn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(217, 75, 61, 0.32);
 }
 
 .dangerBtn:disabled {
@@ -233,7 +165,13 @@
     cursor: not-allowed;
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+.inviteActionBtn {
+    width: 100%;
+}
+
+@media (max-width: 540px) {
+    .dangerZone {
+        flex-direction: column;
+        align-items: stretch;
+    }
 }

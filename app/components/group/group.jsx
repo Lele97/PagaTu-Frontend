@@ -11,6 +11,7 @@ import SectionReveal from '~/components/shared/SectionReveal.jsx';
 import CoffeePatternIcons from '~/components/shared/CoffeePatternIcons.jsx';
 import { memberDisplayName } from '~/utils/groupMembers';
 import useGroupPage from '~/hooks/useGroupPage.js';
+import { usePageMeta } from '~/hooks/usePageMeta';
 
 const RegisterPaymentModal = lazy(() => import('../group/modals/RegisterPaymentModal.jsx'));
 const DeleteGroupModal = lazy(() => import('~/components/group/modals/DeleteGroupModal.jsx'));
@@ -22,6 +23,12 @@ const GroupSettingsModal = lazy(() => import('~/components/settings/modals/Group
 
 const Group = () => {
     const page = useGroupPage();
+    const groupName = page.group?.groupName || page.groups?.groupName;
+    usePageMeta({
+        title: groupName ? `${groupName} • PagaTu` : 'Gruppo • PagaTu',
+        description: 'Turno, membri e pagamenti del gruppo.',
+        path: groupName ? `/group/${encodeURIComponent(groupName)}` : '/group',
+    });
     const hasMembers = Boolean(page.groups?.userMembershipsdto?.length);
     const anyModalOpen = page.isAnyModalOpen;
 
@@ -30,25 +37,23 @@ const Group = () => {
             <CoffeePatternIcons />
 
             <div className={styles.container}>
-                <Header
-                    user={page.user}
-                    logout={page.logout}
-                    showGroupSettings={page.isAdmin}
-                    avatarKey={page.avatarKey}
-                />
-
                 <main className={styles.main}>
+                    <Header
+                        user={page.user}
+                        logout={page.logout}
+                        showGroupSettings={page.isAdmin}
+                        avatarKey={page.avatarKey}
+                        embedded
+                    />
                     <GroupHeader
                         group={page.group}
                         currentUser={page.user}
                         onGoBack={page.goBack}
-                        isAdmin={page.isAdmin}
-                        onOpenSettings={page.openGroupSettings}
                     />
 
                     <div className={styles.groupGridLayout}>
                         <div className={styles.groupMainCol}>
-                            <SectionReveal>
+                            <SectionReveal as="div">
                                 {page.groupSummaryLoading && !hasMembers ? (
                                     <section className={styles.groupInfoSection}>
                                         <p className={sharedStyles.summaryText}>Caricamento turno...</p>
@@ -64,7 +69,7 @@ const Group = () => {
                                 )}
                             </SectionReveal>
 
-                            <SectionReveal>
+                            <SectionReveal as="div">
                                 <PaymentCards
                                     loading={page.paymentLoading}
                                     error={page.paymentByGroupError}
@@ -80,7 +85,7 @@ const Group = () => {
                         </div>
 
                         <aside className={styles.groupSidebar}>
-                            <SectionReveal>
+                            <SectionReveal as="div">
                                 <PaymentActions
                                     myTurn={page.myTurn}
                                     canPayFor={page.canPayFor}

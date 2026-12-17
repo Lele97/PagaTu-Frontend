@@ -1,6 +1,6 @@
 import styles from "~/styles/signup.module.css";
-import { useEffect, useRef, useState } from "react";
-import React from "react";
+import React, { useEffect, useRef, useState } from 'react';
+
 
 const CustomSelect = ({ value, options, onChange, visibleItems }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -110,7 +110,7 @@ const DatePickerModal = React.memo(({ initialDate, onConfirm, onClose }) => {
     }, [onClose]);
 
     const confirm = () => {
-        const d = new Date(year, month, day + 1);
+        const d = new Date(year, month, day);
         onConfirm(d.toISOString().split("T")[0]);
     };
 

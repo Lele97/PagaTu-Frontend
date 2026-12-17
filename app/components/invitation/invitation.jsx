@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import styles from '~/styles/invitation.module.css';
 import Header from '../header/header.jsx';
+import CoffeePatternIcons from '~/components/shared/CoffeePatternIcons.jsx';
 import { useGroup } from '~/context/GroupContext.jsx';
 import { HOME_PATH } from '~/utils/routes';
 import { acceptInvitation, rejectInvitation } from '~/utils/apiService';
@@ -75,7 +76,7 @@ const InvitationHandler = () => {
         handleInvitation();
     }, [searchParams, navigate]);
 
-    const acceptInvitation = async () => {
+    const handleAcceptInvitation = async () => {
         if (!invitationData) return;
 
         setAccepting(true);
@@ -107,7 +108,7 @@ const InvitationHandler = () => {
         }
     };
 
-    const declineInvitation = async () => {
+    const handleDeclineInvitation = async () => {
         if (!invitationData) return;
 
         setNotAccepting(true);
@@ -145,9 +146,18 @@ const InvitationHandler = () => {
         navigate('/welcome');
     };
 
+    useEffect(() => {
+        if (!error) return;
+        navigate('/errore-token', {
+            replace: true,
+            state: { errorInvitation: error },
+        });
+    }, [error, navigate]);
+
     if (loading) {
         return (
-            <div className={styles.loginPage}>
+            <div className={styles.invitationPage}>
+                <CoffeePatternIcons />
                 <div className={styles.container}>
                     <div className={styles.loadingSpinner}>
                         <div className={styles.spinner}></div>
@@ -159,16 +169,13 @@ const InvitationHandler = () => {
     }
 
     if (error) {
-        navigate('/errore-token', {
-            replace: true,
-            state: { errorInvitation: error },
-        });
         return null;
     }
 
     if (success && responseInvitation === 'Accept') {
         return (
-            <div className={styles.loginPage}>
+            <div className={styles.invitationPage}>
+                <CoffeePatternIcons />
                 <div className={styles.container}>
                     <Header user={user} logout={logout} />
                     <div className={styles.successCard}>
@@ -186,7 +193,8 @@ const InvitationHandler = () => {
 
     if (success && responseInvitation === 'Reject') {
         return (
-            <div className={styles.loginPage}>
+            <div className={styles.invitationPage}>
+                <CoffeePatternIcons />
                 <div className={styles.container}>
                     <Header user={user} logout={logout} />
                     <div className={styles.successCard}>
@@ -204,6 +212,7 @@ const InvitationHandler = () => {
 
     return (
         <div className={styles.invitationPage}>
+            <CoffeePatternIcons />
             <div className={styles.container}>
                 <Header user={user} logout={logout} />
 
@@ -224,7 +233,7 @@ const InvitationHandler = () => {
 
                     <div className={styles.actions}>
                         <button
-                            onClick={declineInvitation}
+                            onClick={handleDeclineInvitation}
                             className={`${styles.button} ${styles.decline}`}
                             disabled={notAccepting}
                         >
@@ -232,7 +241,7 @@ const InvitationHandler = () => {
                         </button>
 
                         <button
-                            onClick={acceptInvitation}
+                            onClick={handleAcceptInvitation}
                             className={`${styles.button} ${styles.accept}`}
                             disabled={accepting}
                         >

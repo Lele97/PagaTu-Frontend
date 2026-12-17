@@ -2,6 +2,7 @@ import React from "react";
 import { useLocation, useRouteError } from "react-router-dom";
 import styles from '~/styles/error.module.css';
 import CoffeeSeparator from '~/components/shared/CoffeeSeparator.jsx';
+import CoffeePatternIcons from '~/components/shared/CoffeePatternIcons.jsx';
 
 export function RouterErrorPage() {
     const error = useRouteError();
@@ -50,6 +51,7 @@ export default function ErrorPage({ routeError }) {
 
     return (
         <div className={styles.errorPage}>
+            <CoffeePatternIcons />
             <div className={styles.errorContainer}>
                 <div className={styles.errorContent}>
                     <img src="/pagaTu.svg" alt="PagaTu Logo" className={styles.logo} />
@@ -77,9 +79,8 @@ export default function ErrorPage({ routeError }) {
                     <CoffeeSeparator />
 
                     <div className={styles.helpMessage}>
-                        <p>Se il problema persiste, contatta il <a className={styles.support}
-                            href="mailto:support@pagatu.app">supporto tecnico <i
-                                className="fa-solid fa-at"></i></a></p>
+                        <p>Se il problema persiste, scrivi a <a className={styles.support}
+                            href="mailto:support@pagatu.app">support@pagatu.app</a></p>
                         <p className={styles.coffeeMessage}>
                             Nel frattempo, che ne dici di un caffè? <i className="fa-solid fa-mug-hot"></i>
                         </p>
