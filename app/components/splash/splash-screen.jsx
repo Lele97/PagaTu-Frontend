@@ -6,7 +6,7 @@ import CoffeePatternIcons from '~/components/shared/CoffeePatternIcons.jsx';
 import styles from '~/styles/splash.module.css';
 
 const SPLASH_MIN_DURATION_MS = 2500;
-const FADE_OUT_DURATION_MS = 600;
+const FADE_OUT_DURATION_MS = 700;
 
 const TITLE_LETTERS = [
     { char: 'P', tone: 'dark', delay: 200 },
@@ -18,13 +18,11 @@ const TITLE_LETTERS = [
 ];
 
 const BEAN_COUNT = 20;
-// Raggio corona chicchi, in % dello stage (0 = centro, 50 = bordo).
 const BEAN_RADIUS_PERCENT = 43;
 const BEAN_APPEAR_STAGGER_MS = 90;
 
 const buildBeans = () => Array.from({ length: BEAN_COUNT }, (_, i) => {
     const step = 360 / BEAN_COUNT;
-    // Offset di mezzo passo: lascia libero il centro-basso per la tagline.
     const angle = -90 + step / 2 + i * step;
     const rad = (angle * Math.PI) / 180;
     const left = 50 + BEAN_RADIUS_PERCENT * Math.cos(rad);
@@ -52,7 +50,7 @@ const SplashScreen = () => {
         const redirectPath = getRedirectPath();
         const exitTimer = setTimeout(() => setIsExiting(true), SPLASH_MIN_DURATION_MS);
         const navigateTimer = setTimeout(
-            () => navigate(redirectPath, { replace: true }),
+            () => navigate(redirectPath, { replace: true, state: { fromSplash: true } }),
             SPLASH_MIN_DURATION_MS + FADE_OUT_DURATION_MS
         );
 
@@ -62,7 +60,6 @@ const SplashScreen = () => {
         };
     }, [navigate]);
 
-
     return (
         <div
             className={`${styles.splash} ${isExiting ? styles.splashExiting : ''}`}
@@ -70,13 +67,10 @@ const SplashScreen = () => {
             aria-live="polite"
             aria-label="Caricamento PagaTu"
         >
-
             <CoffeePatternIcons />
 
             <div className={styles.content}>
-
                 <div className={styles.beanStage}>
-
                     <div className={styles.beanOrbit} aria-hidden="true">
                         {beans.map((bean) => (
                             <img
@@ -99,7 +93,6 @@ const SplashScreen = () => {
                         alt="Logo PagaTu"
                         className={styles.logo}
                     />
-
 
                     <svg
                         className={styles.arcSvg}
@@ -126,10 +119,6 @@ const SplashScreen = () => {
                     </svg>
 
                     <p className={styles.tagline}>Il caffè che unisce il team</p>
-                    <p className={styles.status}>Apro il bancone</p>
-                    <div className={styles.progressTrack} aria-hidden="true">
-                        <span className={styles.progressBar} />
-                    </div>
                 </div>
             </div>
         </div>

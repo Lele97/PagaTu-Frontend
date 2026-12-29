@@ -20,10 +20,8 @@ const PrivacyPage = () => (
 
         <LegalSection title="Stato del servizio">
             <p>
-                PagaTu è in fase di sviluppo e non è ospitato su un cloud pubblico.
-                I dati sono trattati sull&apos;infrastruttura di sviluppo del titolare.
-                Prima di un rilascio pubblico questa pagina indicherà il fornitore di hosting
-                e il luogo dei server.
+                PagaTu è in sviluppo sull&apos;infrastruttura del titolare.
+                Prima di un rilascio pubblico questa pagina indicherà hosting e luogo dei server.
             </p>
         </LegalSection>
 
@@ -41,7 +39,6 @@ const PrivacyPage = () => (
                 </li>
             </ul>
             <p>
-                La password viene inviata al server per creare o verificare l&apos;account.
                 Il browser conserva un token di sessione, non la password.
             </p>
         </LegalSection>

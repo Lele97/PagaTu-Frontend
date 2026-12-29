@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import styles from '~/styles/home.module.css';
 import Header from '../header/header.jsx';
 import HomeHeader from "~/components/home/homeHeader.jsx";
@@ -69,6 +69,8 @@ const Home = () => {
     const [statsLoading, setStatsLoading] = useState(true);
     const [awardsLoading, setAwardsLoading] = useState(true);
     const navigate = useNavigate();
+    const location = useLocation();
+    const fromSplash = Boolean(location.state?.fromSplash);
     const { openGroup } = useGroup();
     const { userSettingsOpen } = useSettings();
 
@@ -114,7 +116,7 @@ const Home = () => {
 
     useEffect(() => {
         if (success) {
-            const timer = setTimeout(() => setSuccess(null), 3000);
+            const timer = setTimeout(() => setSuccess(null), 1800);
             return () => clearTimeout(timer);
         }
     }, [success]);
@@ -123,7 +125,7 @@ const Home = () => {
         if (error) {
             const timer = setTimeout(() => {
                 setError(null);
-            }, 3000);
+            }, 1800);
 
             // Cleanup function to clear timeout if component unmounts or error changes
             return () => clearTimeout(timer);
@@ -403,7 +405,7 @@ const Home = () => {
     }, [getGroupsByUser, getHistoryPayments, getUserStatistics, getUserAwards, user]);
 
     return (
-        <div className={styles.homePage}>
+        <div className={`${styles.homePage} ${fromSplash ? styles.homePageEnter : ''}`}>
             <CoffeePatternIcons />
 
             <div className={styles.container}>
@@ -411,7 +413,7 @@ const Home = () => {
                 <main className={styles.main}>
                     <Header user={user} logout={logout} avatarKey={avatarKey} embedded />
 
-                    <HomeHeader user={user} groupsCount={groups.length} />
+                    <HomeHeader user={user} />
 
                     <div className={styles.homeGrid}>
                         <div className={styles.homeMainCol}>

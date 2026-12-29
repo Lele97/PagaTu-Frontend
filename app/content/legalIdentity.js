@@ -12,7 +12,7 @@ export const LEGAL = {
     country: 'Italia',
     supportEmail: 'support@pagatu.app',
     pec: 'gabrielegrandinetti97@pec.it',
-    updatedLabel: '8 dicembre 2026',
+    updatedLabel: '29 dicembre 2026',
 };
 
 export const legalAddress = () =>

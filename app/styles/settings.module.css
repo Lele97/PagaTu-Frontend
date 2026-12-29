@@ -1,8 +1,8 @@
 .modalBody {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    max-height: min(52vh, 420px);
+    gap: 18px;
+    max-height: min(58vh, 480px);
     overflow-y: auto;
     padding: 2px 4px 2px 2px;
     margin-bottom: 4px;
@@ -45,10 +45,10 @@
 }
 
 .sectionHint {
-    margin: 0 0 4px;
-    font-size: 0.9rem;
+    margin: 0 0 6px;
+    font-size: 0.98rem;
     color: var(--text-secondary);
-    line-height: 1.5;
+    line-height: 1.6;
 }
 
 .field {

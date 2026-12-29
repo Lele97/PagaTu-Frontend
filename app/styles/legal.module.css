@@ -1,20 +1,26 @@
 .page {
     position: relative;
     width: 100%;
+    max-width: 100%;
     min-height: 70vh;
     padding: 2.25rem 1rem 3rem;
     background: var(--coffee-0);
-    overflow: hidden;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    min-width: 0;
 }
 
 .sheet {
     position: relative;
     z-index: 1;
+    width: 100%;
     max-width: 740px;
     margin: 0 auto;
+    overflow-wrap: anywhere;
     padding: 2.1rem 2.3rem 1.6rem;
     background: #fffefb;
     border: 1px solid rgba(62, 44, 32, 0.18);
+    border-radius: 28px;
     box-shadow: 0 16px 36px rgba(62, 44, 32, 0.08);
     color: #2a1e16;
     font-family: Georgia, "Iowan Old Style", Palatino, "Palatino Linotype", serif;
@@ -165,7 +171,16 @@
     }
 
     .sheet {
-        padding: 1.35rem 1.05rem 1.1rem;
+        padding: 1.2rem 0.95rem 1.1rem;
+    }
+
+    .letterhead {
+        gap: 0.75rem;
+    }
+
+    .section p,
+    .section li {
+        font-size: 0.95rem;
     }
 
     .sheet h1 {

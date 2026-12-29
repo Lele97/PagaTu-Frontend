@@ -284,7 +284,7 @@ const useGroupPage = () => {
 
     useEffect(() => {
         if (!error) return;
-        const timer = setTimeout(() => setError(null), 4000);
+        const timer = setTimeout(() => setError(null), 1800);
         return () => clearTimeout(timer);
     }, [error]);
 
@@ -436,7 +436,7 @@ const useGroupPage = () => {
 
                 setSuccessMessage(`Invito inviato a ${userInvitation}!`);
                 setUserInvitation('');
-                later(() => setShowInviteForm(false), 2000);
+                later(() => setShowInviteForm(false), 1200);
             } catch (err) {
                 setError(normalizeError(err) || "Errore nell'invio dell'invito. Riprova.");
             } finally {
@@ -476,7 +476,7 @@ const useGroupPage = () => {
                 setImporto('');
                 setDescrizione('');
                 clearRequestCache(`classifica_${group.id || group.groupName || 'unknown'}`);
-                later(() => setShowRegisterPaymentModal(false), 2000);
+                later(() => setShowRegisterPaymentModal(false), 1200);
                 setStatsRevision((n) => n + 1);
                 await Promise.all([
                     getClassificaPaymentsForGroup(group),
@@ -519,7 +519,7 @@ const useGroupPage = () => {
 
                 setSuccessMessage('Pagamento saltato con successo!');
                 clearRequestCache(`classifica_${group.id || group.groupName || 'unknown'}`);
-                later(() => setShowSaltaPaymentModal(false), 2000);
+                later(() => setShowSaltaPaymentModal(false), 1200);
                 setStatsRevision((n) => n + 1);
                 await Promise.all([
                     getClassificaPaymentsForGroup(group),
@@ -595,7 +595,7 @@ const useGroupPage = () => {
                 setImporto('');
                 setDescrizione('');
                 clearRequestCache(`classifica_${group.id || group.groupName || 'unknown'}`);
-                later(() => setShowPayForFriendModal(false), 2000);
+                later(() => setShowPayForFriendModal(false), 1200);
                 setStatsRevision((n) => n + 1);
                 await Promise.all([
                     getClassificaPaymentsForGroup(group),

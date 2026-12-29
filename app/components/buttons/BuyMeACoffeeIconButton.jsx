@@ -8,7 +8,7 @@ const BuyMeACoffeeIconButton = () => {
             href="https://buymeacoffee.com/lele_97"
             target="_blank"
             rel="noopener noreferrer"
-            className={styles.socialBtn}
+            className={`${styles.socialBtn} ${styles.socialBtnBmc}`}
             aria-label="Offrimi un caffè su Buy Me a Coffee"
             title="Buy Me a Coffee"
         >

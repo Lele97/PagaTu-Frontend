@@ -9,94 +9,73 @@ import { COOKIE_PATH, LEGAL_NOTICE_PATH, PRIVACY_PATH, TERMS_PATH } from '~/util
 const Footer = () => {
     return (
         <footer className={styles.footer}>
+            <div className={styles.footerPattern} aria-hidden="true" />
             <div className={styles.footerContainer}>
-                <div className={styles.footerGrid}>
-                    <div className={styles.footerBrandCol}>
-                        <div className={styles.brandRow}>
-                            <img
-                                src="/pagaTu.svg"
-                                alt=""
-                                className={styles.brandMark}
-                                width={34}
-                                height={48}
-                                loading="lazy"
-                                decoding="async"
-                            />
-                            <div>
-                                <p className={styles.brandTitle}>PagaTu</p>
-                                <p className={styles.brandTagline}>Il caffè che unisce il team</p>
-                            </div>
+                <div className={styles.footerTop}>
+                    <div className={styles.brandBlock}>
+                        <img
+                            src="/pagaTu.svg"
+                            alt=""
+                            className={styles.brandMark}
+                            width={42}
+                            height={60}
+                            loading="lazy"
+                            decoding="async"
+                        />
+                        <div>
+                            <p className={styles.brandTitle}>PagaTu</p>
+                            <p className={styles.brandTagline}>Il caffè che unisce il team</p>
                         </div>
-                        <p className={styles.supportLine}>
-                            Hai bisogno di aiuto?{' '}
-                            <a href="mailto:support@pagatu.app" className={styles.footerLink}>
-                                <i className="fa-solid fa-envelope" /> support@pagatu.app
-                            </a>
-                        </p>
                     </div>
 
-                    <div className={styles.footerBlock}>
-                        <h3 className={styles.blockTitle}>Seguimi nel progetto</h3>
+                    <a href="mailto:support@pagatu.app" className={styles.supportCard}>
+                        <span className={styles.supportKicker}>Supporto</span>
+                        <strong>support@pagatu.app</strong>
+                        <span>Scrivici se qualcosa non torna al bancone.</span>
+                    </a>
+                </div>
+
+                <div className={styles.footerMid}>
+                    <section className={styles.repoShelf} aria-label="Codice sorgente">
+                        <p className={styles.shelfLabel}>I due banconi del codice</p>
+                        <div className={styles.repoTickets}>
+                            <a
+                                href="https://github.com/Lele97/PagaTu-Backend"
+                                className={styles.repoTicket}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <span className={styles.ticketStub}>API</span>
+                                <span className={styles.ticketBody}>
+                                    <strong>Backend</strong>
+                                    <span>Java · Spring · GitHub</span>
+                                </span>
+                            </a>
+                            <a
+                                href="https://github.com/Lele97/PagaTu-Frontend"
+                                className={styles.repoTicket}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <span className={styles.ticketStub}>UI</span>
+                                <span className={styles.ticketBody}>
+                                    <strong>Frontend</strong>
+                                    <span>React · Vite · GitHub</span>
+                                </span>
+                            </a>
+                        </div>
+                    </section>
+
+                    <section className={styles.creatorCard} aria-label="Creatore">
+                        <p className={styles.shelfLabel}>Al banco</p>
+                        <p className={styles.creatorName}>Gabriele Grandinetti</p>
+                        <p className={styles.creatorHandle}>Lele97</p>
                         <div className={styles.socialButtons}>
                             <BuyMeACoffeeIconButton />
                             <GithubPersonalProfileIconButton />
                             <LinkedinPersonalProfileIconButton />
                         </div>
-                    </div>
-
-                    <div className={styles.footerBlock}>
-                        <h3 className={styles.blockTitle}>Codice sorgente su GitHub</h3>
-                        <nav className={styles.repoGrid} aria-label="Repository GitHub">
-                            <a
-                                href="https://github.com/Lele97/PagaTu-Backend"
-                                className={styles.repoCard}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Vai al repository Backend su GitHub"
-                            >
-                                <span className={styles.repoIconWrap}>
-                                    <img
-                                        src="/server-minimalistic-svgrepo-com.svg"
-                                        alt=""
-                                        className={styles.cardIcon}
-                                        loading="lazy"
-                                        decoding="async"
-                                        width={22}
-                                        height={22}
-                                    />
-                                </span>
-                                <span className={styles.cardContent}>
-                                    <strong>Backend</strong>
-                                    <span>Java · Spring</span>
-                                </span>
-                                <i className={`fa-solid fa-arrow-up-right-from-square ${styles.repoArrow}`} aria-hidden="true" />
-                            </a>
-                            <a
-                                href="https://github.com/Lele97/PagaTu-Frontend"
-                                className={styles.repoCard}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Vai al repository Frontend su GitHub"
-                            >
-                                <span className={styles.repoIconWrap}>
-                                    <img
-                                        src="/tablet-laptop-2-svgrepo-com.svg"
-                                        alt=""
-                                        className={styles.cardIcon}
-                                        loading="lazy"
-                                        decoding="async"
-                                        width={22}
-                                        height={22}
-                                    />
-                                </span>
-                                <span className={styles.cardContent}>
-                                    <strong>Frontend</strong>
-                                    <span>React · Vite</span>
-                                </span>
-                                <i className={`fa-solid fa-arrow-up-right-from-square ${styles.repoArrow}`} aria-hidden="true" />
-                            </a>
-                        </nav>
-                    </div>
+                    </section>
                 </div>
 
                 <div className={styles.footerBottom}>

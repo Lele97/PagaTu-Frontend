@@ -14,13 +14,15 @@
     justify-content: center;
     overflow: hidden;
     background: var(--coffee-0);
-    transition: opacity 600ms ease, visibility 600ms ease;
+    transition: opacity 700ms ease, transform 700ms ease, filter 700ms ease, visibility 700ms ease;
 }
 
 .splashExiting {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
+    transform: scale(1.04);
+    filter: blur(8px);
 }
 
 .content {
@@ -36,11 +38,6 @@
     height: 100%;
 }
 
-/*
- * Stage circolare del loader.
- * Contiene TUTTO: chicchi, logo, "PagaTu" ad arco, tagline.
- * Ogni misura interna è una % dello stage, così il blocco scala insieme senza mai tagliarsi in alto o in basso.
- */
 .beanStage {
     --stage: clamp(280px, min(88vw, 86dvh), 560px);
     position: relative;
@@ -49,7 +46,6 @@
     flex: none;
 }
 
-/* Corona fissa: i chicchi non ruotano, appaiono in sequenza uno dopo l'altro */
 .beanOrbit {
     position: absolute;
     inset: 0;
@@ -67,10 +63,6 @@
     pointer-events: none;
 }
 
-/*
- * Logo: centro ottico dello stage (34% in altezza) per lasciare
- * spazio ad arco titolo + tagline dentro la corona di chicchi.
- */
 .logo {
     position: absolute;
     left: 50%;
@@ -81,10 +73,6 @@
     transform: translate(-50%, -50%);
 }
 
-/*
- * Overlay SVG a coordinate fisse (200x200 = lo stage).
- * "PagaTu" corre su un arco centrato sotto il logo, ben distanziato dalla tagline.
- */
 .arcSvg {
     position: absolute;
     inset: 0;
@@ -97,7 +85,7 @@
 
 .arcText {
     font-family: 'CustomFont', sans-serif;
-    font-size: 20px; /* unità del viewBox: scala con lo stage */
+    font-size: 20px;
     font-weight: 400;
     letter-spacing: 2.5px;
 }
@@ -115,17 +103,14 @@
     fill: #c29159;
 }
 
-/*
- * Tagline dentro la corona, sotto l'arco del titolo.
- */
 .tagline {
     position: absolute;
-    left: 18%;
-    right: 18%;
-    top: 66%;
+    left: 16%;
+    right: 16%;
+    top: 68%;
     z-index: 2;
     margin: 0;
-    font-size: max(0.9rem, calc(var(--stage) * 0.038));
+    font-size: max(0.95rem, calc(var(--stage) * 0.04));
     font-weight: 600;
     color: var(--text-secondary);
     letter-spacing: 0.01em;
@@ -134,48 +119,6 @@
     text-wrap: balance;
     opacity: 0;
     animation: fadeInUp 700ms ease 900ms forwards;
-}
-
-.status {
-    position: absolute;
-    left: 18%;
-    right: 18%;
-    top: 74%;
-    z-index: 2;
-    margin: 0;
-    font-size: clamp(0.68rem, calc(var(--stage) * 0.022), 0.78rem);
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--coffee-600);
-    text-align: center;
-    opacity: 0;
-    animation: fadeInUp 700ms ease 1100ms forwards;
-}
-
-.progressTrack {
-    position: absolute;
-    left: 30%;
-    right: 30%;
-    top: 80%;
-    z-index: 2;
-    height: 3px;
-    border-radius: 99px;
-    background: rgba(111, 78, 55, 0.14);
-    overflow: hidden;
-}
-
-.progressBar {
-    display: block;
-    height: 100%;
-    width: 0;
-    border-radius: inherit;
-    background: var(--coffee-600);
-    animation: splashLoad 2500ms linear forwards;
-}
-
-@keyframes splashLoad {
-    to { width: 100%; }
 }
 
 @keyframes fadeInUp {
@@ -189,7 +132,6 @@
     }
 }
 
-/* Apparizione lettere dell'arco "PagaTu" */
 @keyframes arcLetterIn {
     from {
         opacity: 0;
@@ -212,19 +154,18 @@
 
 @media (prefers-reduced-motion: reduce) {
     .arcLetter,
-    .tagline,
-    .status {
+    .tagline {
         opacity: 1;
-        animation: none;
-    }
-
-    .progressBar {
-        width: 100%;
         animation: none;
     }
 
     .bean {
         opacity: 1;
         transform: translate(-50%, -50%) rotate(var(--bean-rot, 0deg));
+    }
+
+    .splashExiting {
+        transform: none;
+        filter: none;
     }
 }

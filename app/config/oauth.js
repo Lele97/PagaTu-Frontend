@@ -49,8 +49,9 @@ export const OAUTH_PROVIDERS = [
         label: 'Slack',
         clientId: env.VITE_SLACK_CLIENT_ID,
         authorizeUrl: 'https://slack.com/oauth/v2/authorize',
-        scope: 'users:read identity:read users:read.email',
-        extraParams: { user_scope: 'chat:write users:read' },
+        // Sign in with Slack accetta solo gli scope identity.* in user_scope.
+        // Mescolarli con scope bot fa fallire l'autorizzazione.
+        userScope: 'identity.basic,identity.email,identity.team',
         icon: 'slack',
     },
 ];
@@ -78,7 +79,8 @@ export const buildAuthorizeUrl = (provider) => {
     const params = new URLSearchParams({
         client_id: provider.clientId,
         redirect_uri: callbackUrl(),
-        scope: provider.scope,
+        ...(provider.scope ? { scope: provider.scope } : {}),
+        ...(provider.userScope ? { user_scope: provider.userScope } : {}),
         ...(provider.extraParams || {}),
     });
     return `${provider.authorizeUrl}?${params.toString()}`;

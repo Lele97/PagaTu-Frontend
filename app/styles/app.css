@@ -10,22 +10,22 @@
    ================================================================================ */
 
 :root {
-    --coffee-0: #fffef8;
-    --coffee-50: #faf7f2;
-    --coffee-100: #f3ece4;
-    --coffee-200: #e8ddd2;
-    --coffee-300: #d8c5b3;
-    --coffee-400: #bfa48d;
-    --coffee-500: #9b7b62;
-    --coffee-600: #6f4e37;
-    --coffee-700: #5a3e2d;
-    --coffee-800: #3e2c20;
-    --coffee-900: #2a1e16;
-    --coffee-1000: #17100c;
+    --coffee-0: #fffdf9;
+    --coffee-50: #fbf7f2;
+    --coffee-100: #f6efe7;
+    --coffee-200: #eadfd3;
+    --coffee-300: #dccbb8;
+    --coffee-400: #c4ad96;
+    --coffee-500: #a88870;
+    --coffee-600: #8a6244;
+    --coffee-700: #6f4e37;
+    --coffee-800: #534033;
+    --coffee-900: #3b2c23;
+    --coffee-1000: #241912;
 
-    --text-primary: #2d1f17;
-    --text-secondary: #6f5a4c;
-    --text-soft: #9f8a7b;
+    --text-primary: #3a2a21;
+    --text-secondary: #7a6456;
+    --text-soft: #a89080;
     --text-white: #fffaf5;
     --text-grey-light: #b3b3b3;
 
@@ -146,6 +146,8 @@ body,
     margin: 0;
     min-height: 100%;
     padding: 0;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 @font-face {

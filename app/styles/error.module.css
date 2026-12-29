@@ -29,8 +29,9 @@
     position: relative;
     z-index: 1;
     background: var(--surface-card, var(--surface-main));
-    border-radius: 0.75rem;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    border-radius: 28px;
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-md);
     padding: 2rem 1rem;
     width: 100%;
     max-width: 600px;
@@ -194,6 +195,22 @@
 
 .secondaryButton:active {
     transform: translateY(0);
+}
+
+.homeButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15rem;
+    padding: 0.875rem 2rem;
+    border-radius: 14px;
+    background: var(--coffee-100);
+    color: var(--coffee-800);
+    font-weight: 700;
+}
+
+.homeButton:hover {
+    background: var(--coffee-200);
 }
 
 .support {

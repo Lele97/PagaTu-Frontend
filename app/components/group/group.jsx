@@ -6,6 +6,7 @@ import GroupHeader from '../group/groupHeader.jsx';
 import PaymentActions from '../group/paymentActions.jsx';
 import PaymentCards from '../group/paymentCards.jsx';
 import GroupStatsSection from '~/components/group/GroupStatsSection.jsx';
+import GroupAwardsSection from '~/components/group/GroupAwardsSection.jsx';
 import GroupInfoSection from '~/components/group/GroupInfoSection.jsx';
 import SectionReveal from '~/components/shared/SectionReveal.jsx';
 import CoffeePatternIcons from '~/components/shared/CoffeePatternIcons.jsx';
@@ -43,12 +44,12 @@ const Group = () => {
                         logout={page.logout}
                         showGroupSettings={page.isAdmin}
                         avatarKey={page.avatarKey}
+                        onGoBack={page.goBack}
                         embedded
                     />
                     <GroupHeader
                         group={page.group}
-                        currentUser={page.user}
-                        onGoBack={page.goBack}
+                        isAdmin={page.isAdmin}
                     />
 
                     <div className={styles.groupGridLayout}>
@@ -101,6 +102,10 @@ const Group = () => {
                                     pendingCount={page.groups.roundPendingCount ?? 0}
                                 />
                             </SectionReveal>
+                            <GroupAwardsSection
+                                groupName={page.group?.groupName}
+                                refreshToken={page.statsRevision}
+                            />
                         </aside>
                     </div>
                 </main>

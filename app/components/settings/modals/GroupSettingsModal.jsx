@@ -83,7 +83,7 @@ const GroupSettingsModal = ({
 
     const showSuccess = (msg) => {
         setSuccess(msg);
-        setTimeout(() => setSuccess(''), 3000);
+        setTimeout(() => setSuccess(''), 1800);
     };
 
     const switchTab = (tabId) => {

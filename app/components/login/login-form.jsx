@@ -4,7 +4,7 @@ import authStyles from '~/styles/auth.module.css';
 import signupStyles from '~/styles/signup.module.css';
 import sharedStyles from '~/styles/shared.module.css';
 import { messageFromBody } from '~/utils/api';
-import { login, loginWithGithub, loginWithDiscord, resendVerification as resendVerificationEmail } from '~/utils/apiService';
+import { login, loginWithGithub, loginWithDiscord, loginWithSlack, resendVerification as resendVerificationEmail } from '~/utils/apiService';
 import { HOME_PATH, invitationPath } from '~/utils/routes';
 import { readPendingInvitation } from '~/utils/invitation';
 import { callbackUrl, providerLabel } from '~/config/oauth';
@@ -25,6 +25,7 @@ const describeOauthFailure = (status, body, label) => {
 const CODE_EXCHANGE = {
     github: loginWithGithub,
     discord: loginWithDiscord,
+    slack: loginWithSlack,
 };
 
 // Fuori dal componente: riferimento stabile tra i render
@@ -41,6 +42,18 @@ const LoginForm = ({ onSwitchToForgot }) => {
     const [resendEmail, setResendEmail] = useState('');
     const [resendStatus, setResendStatus] = useState('');
     const oauthCallbackHandled = useRef(false);
+    // Snapshot al primo render: AuthLanding non deve poter togliere code/error
+    // dalla query prima che parta lo scambio con il backend.
+    const oauthCallback = useRef(null);
+    if (oauthCallback.current === null) {
+        const params = new URLSearchParams(window.location.search);
+        oauthCallback.current = {
+            code: params.get('code'),
+            error: params.get('error'),
+            errorDescription: params.get('error_description'),
+            provider: sessionStorage.getItem('oauth_provider'),
+        };
+    }
     const navigate = useNavigate();
 
     const { values, errors, touched, handleChange, handleBlur, validateAll } =
@@ -68,12 +81,7 @@ const LoginForm = ({ onSwitchToForgot }) => {
     // Callback OAuth: /welcome?code=... oppure ?error=...
     // Il ref evita il doppio scambio del code con StrictMode.
     useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
-        const code = params.get('code');
-        const oauthError = params.get('error');
-        const oauthErrorDescription = params.get('error_description');
-
-        const provider = sessionStorage.getItem('oauth_provider');
+        const { code, error: oauthError, errorDescription: oauthErrorDescription, provider } = oauthCallback.current;
 
         if (oauthCallbackHandled.current) return;
 
@@ -135,7 +143,7 @@ const LoginForm = ({ onSwitchToForgot }) => {
     // Nasconde l'errore dopo 3 secondi
     useEffect(() => {
         if (!error) return;
-        const timer = setTimeout(() => setError(''), 3000);
+        const timer = setTimeout(() => setError(''), 8000);
         return () => clearTimeout(timer);
     }, [error]);
 

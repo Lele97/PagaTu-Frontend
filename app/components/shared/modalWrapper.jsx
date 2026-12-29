@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import sharedStyles from '~/styles/shared.module.css';
 
 const ModalWrapper = React.memo(({ children, onClose, title, wide = false }) => {
@@ -10,17 +11,17 @@ const ModalWrapper = React.memo(({ children, onClose, title, wide = false }) => 
         return () => document.removeEventListener('keydown', onKey);
     }, [onClose]);
 
-    return (
+    return createPortal(
         <div
             className={sharedStyles.modalOverlay}
-            onClick={(e) => {
+            onMouseDown={(e) => {
                 if (e.target === e.currentTarget) onClose();
             }}
             role="presentation"
         >
             <div
                 className={`${sharedStyles.modalContent} ${wide ? sharedStyles.modalContentWide : ''}`}
-                onClick={(e) => e.stopPropagation()}
+                onMouseDown={(e) => e.stopPropagation()}
                 role="dialog"
                 aria-modal="true"
                 aria-label={title || 'Modale'}
@@ -36,7 +37,8 @@ const ModalWrapper = React.memo(({ children, onClose, title, wide = false }) => 
                 {title && <h2>{title}</h2>}
                 {children}
             </div>
-        </div>
+        </div>,
+        document.body
     );
 });
 

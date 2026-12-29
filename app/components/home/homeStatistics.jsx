@@ -1,5 +1,5 @@
 import styles from '~/styles/home.module.css';
-import React from 'react';
+import React, { useState } from 'react';
 import LoadingSpinner from '~/components/shared/loadingSpinner.jsx';
 
 const formatEuro = (value) => {
@@ -13,6 +13,8 @@ const HomeStatistics = React.memo(function HomeStatistics({
     groupsCount = 0,
     groupsLoading = false,
 }) {
+    const [karmaOpen, setKarmaOpen] = useState(false);
+
     if (loading) {
         return <LoadingSpinner message="Caricamento statistiche..." />;
     }
@@ -29,14 +31,25 @@ const HomeStatistics = React.memo(function HomeStatistics({
             </div>
 
             <div className={styles.statsGrid}>
-                <div className={`${styles.statCard} ${styles.statCardHero}`}>
-                    <div className={styles.statHeroTop}>
-                        <span className={styles.statLabel}>Totale speso in caffè</span>
-                        <i className="fa-solid fa-mug-hot" aria-hidden="true" />
-                    </div>
-                    <div className={styles.statHeroValue}>€{formatEuro(stats.totalPaid)}</div>
+                <div className={styles.statCard}>
+                    <div className={styles.statValue}>€{formatEuro(stats.totalPaid)}</div>
+                    <div className={styles.statLabel}>Totale speso in caffè</div>
                 </div>
-
+                <div className={`${styles.statCard} ${styles.statCardKarma}`}>
+                    <button
+                        type="button"
+                        className={styles.karmaInfoBtn}
+                        aria-expanded={karmaOpen}
+                        aria-controls="coffee-karma-help"
+                        aria-label="Come funziona il coffee karma"
+                        title="Come funziona il coffee karma"
+                        onClick={() => setKarmaOpen((open) => !open)}
+                    >
+                        <i className="fa-solid fa-question" aria-hidden="true" />
+                    </button>
+                    <div className={styles.statValue}>{karma}</div>
+                    <div className={styles.statLabel}>Coffee karma</div>
+                </div>
                 <div className={styles.statCard}>
                     <div className={styles.statValue}>{groupsLoading ? '—' : groupsCount}</div>
                     <div className={styles.statLabel}>Gruppi attivi</div>
@@ -53,20 +66,21 @@ const HomeStatistics = React.memo(function HomeStatistics({
                     <div className={styles.statValue}>€{formatEuro(stats.averagePayment)}</div>
                     <div className={styles.statLabel}>Media pagamento</div>
                 </div>
-
-                <div className={`${styles.statCard} ${styles.fullWidth} ${styles.titleCard}`}>
-                    <div className={styles.karmaHeader}>
-                        <span className={styles.titleCardHeading}>Coffee Karma</span>
-                        <strong className={styles.karmaScore}>{karma}/100</strong>
-                    </div>
-                    <div className={styles.karmaTrack} aria-hidden="true">
-                        <span className={styles.karmaFill} style={{ width: `${karma}%` }} />
-                    </div>
-                    <div className={styles.titleCardSubtext}>
-                        Sale quando paghi o copri i turni, scende quando salti.
-                    </div>
-                </div>
             </div>
+
+            {karmaOpen && (
+                <div id="coffee-karma-help" className={styles.karmaHelpCard} role="region" aria-label="Come funziona il coffee karma">
+                    <p>
+                        Il coffee karma parte da 50 e resta tra 0 e 100. Sale quando paghi il tuo turno
+                        o offri un caffè a un collega, e scende quando salti il turno.
+                    </p>
+                    <ul>
+                        <li>Pagamento: il punteggio cresce in base all’importo.</li>
+                        <li>Paga per un amico: cresce un po’ di più, perché copri anche un altro turno.</li>
+                        <li>Salta turno: il punteggio si riduce del 10%.</li>
+                    </ul>
+                </div>
+            )}
         </>
     );
 });

@@ -29,6 +29,9 @@ export const loginWithDiscord = (code, redirectUri) =>
 export const loginWithGithub = (code, redirectUri) =>
     auth('/oauth/github', { method: 'POST', body: JSON.stringify({ code, redirectUri }) });
 
+export const loginWithSlack = (code, redirectUri) =>
+    auth('/oauth/slack', { method: 'POST', body: JSON.stringify({ code, redirectUri }) });
+
 export const verifyEmail = (key) =>
     auth(`/verify-email?key=${encodeURIComponent(key)}`);
 

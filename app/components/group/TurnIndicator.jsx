@@ -7,9 +7,7 @@ const TurnIndicator = ({ members = [] }) => {
 
     return (
         <div className={styles.turnIndicator}>
-            <span className={styles.turnIndicatorLabel}>
-                <i className="fa-solid fa-list-ol" /> Coda turni
-            </span>
+            <span className={styles.turnIndicatorLabel}>Coda turni</span>
             <div className={styles.turnQueue}>
                 {members.map((member, index) => (
                     <div

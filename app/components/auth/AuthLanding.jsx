@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import LoginForm from '~/components/login/login-form.jsx';
 import SignupForm from '~/components/signup/signup-form.jsx';
 import ForgotPswForm from '~/components/resetPassword/forgotPsw-form.jsx';
@@ -26,24 +26,30 @@ const TITLE_LETTERS = [
 
 const AuthLanding = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const fromSplash = Boolean(location.state?.fromSplash);
     const [searchParams, setSearchParams] = useSearchParams();
     const [activeTab, setActiveTab] = useState(() => tabFromSearch(searchParams.get('tab')));
+    const oauthCallbackPending = Boolean(searchParams.get('code') || searchParams.get('error'));
 
     useEffect(() => {
         const authToken = localStorage.getItem('authToken');
-        if (authToken) {
+        // Durante il ritorno da Slack/GitHub/Discord il code deve restare in query:
+        // un token residuo non deve saltare lo scambio OAuth.
+        if (authToken && !oauthCallbackPending) {
             navigate('/home', { replace: true });
         }
-    }, [navigate]);
+    }, [navigate, oauthCallbackPending]);
 
     useEffect(() => {
+        if (oauthCallbackPending) return;
         setSearchParams(activeTab === 'login' ? {} : { tab: activeTab }, { replace: true });
-    }, [activeTab, setSearchParams]);
+    }, [activeTab, oauthCallbackPending, setSearchParams]);
 
     const switchTab = (tab) => setActiveTab(tab);
 
     return (
-        <div className={styles.container}>
+        <div className={`${styles.container} ${fromSplash ? styles.pageEnterFromSplash : ''}`}>
             <CoffeePatternIcons />
 
             <div className={styles.pageBrand} role="img" aria-label="PagaTu">

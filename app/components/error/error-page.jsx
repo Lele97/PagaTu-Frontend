@@ -1,5 +1,5 @@
 import React from "react";
-import { useLocation, useRouteError } from "react-router-dom";
+import { Link, useLocation, useRouteError } from "react-router-dom";
 import styles from '~/styles/error.module.css';
 import CoffeeSeparator from '~/components/shared/CoffeeSeparator.jsx';
 import CoffeePatternIcons from '~/components/shared/CoffeePatternIcons.jsx';
@@ -13,7 +13,7 @@ export default function ErrorPage({ routeError }) {
     const location = useLocation();
     const passedError = location.state?.errorMessage;
     const invitationError = location.state?.errorInvitation;
-    const isNotFound = location.pathname !== '/error' && location.pathname !== '/errore-token' && !routeError;
+    const isNotFound = location.pathname !== '/error' && location.pathname !== '/errore-token' && !routeError && !passedError && !invitationError;
 
     const getErrorInfo = () => {
         if (invitationError) {
@@ -71,9 +71,12 @@ export default function ErrorPage({ routeError }) {
                     )}
 
                     <div className={styles.actionButtons}>
-                        <button onClick={() => window.history.back()} className={styles.secondaryButton}>
-                            <i className="fa-solid fa-arrow-left"></i> Torna Indietro
+                        <button type="button" onClick={() => window.history.back()} className={styles.secondaryButton}>
+                            <i className="fa-solid fa-arrow-left"></i> Torna indietro
                         </button>
+                        <Link to="/welcome" className={styles.homeButton}>
+                            Vai all&apos;inizio
+                        </Link>
                     </div>
 
                     <CoffeeSeparator />

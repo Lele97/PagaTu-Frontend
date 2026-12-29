@@ -2,7 +2,7 @@ import React, { memo, useEffect, useState } from 'react';
 import styles from '~/styles/header.module.css';
 import { useSettings } from '~/context/SettingsContext.jsx';
 
-const Header = memo(function Header({ showGroupSettings = false, embedded = false, logout }) {
+const Header = memo(function Header({ showGroupSettings = false, embedded = false, logout, onGoBack }) {
     const { openUserSettings, openGroupSettings } = useSettings();
     //const avatar = AVATAR_PRESETS.find((a) => a.key === avatarKey) || AVATAR_PRESETS[0];
     const [scrolled, setScrolled] = useState(false);
@@ -30,27 +30,44 @@ const Header = memo(function Header({ showGroupSettings = false, embedded = fals
     return (
         <header className={headerClass}>
             <div className={styles.headerContent}>
-                <div className={styles.logoTitleContainer}>
-                    <img
-                        src="/pagaTu.svg"
-                        alt="PagaTu - Logo applicazione caffè aziendale"
-                        className={styles.pagatu_image}
-                        width={38}
-                        height={56}
-                        decoding="async"
-                    />
-                </div>
-
-                <div className={styles.rightSection}>
-               {/*     <div className={styles.userNameArea}>
-                        <div className={styles.avatarWrapper} aria-label={`Utente ${user}`}>
-                            <i className={`${fa(avatar.icon)} ${styles.avatarIcon}`} />
-                            <span className={styles.coffeeLetter}>
-                                {user?.charAt(0).toUpperCase()}
+                <div className={styles.leftSection}>
+                    {onGoBack && (
+                        <button
+                            type="button"
+                            className={styles.backBtn}
+                            onClick={onGoBack}
+                            title="Torna alla home"
+                            aria-label="Torna alla home"
+                        >
+                            <span className={styles.backCircle}>
+                                <i className="fa-solid fa-arrow-left" aria-hidden="true" />
                             </span>
-                        </div>
-                        <span className={styles.userName}>{user}</span>
-                    </div>*/}
+                            <span className={styles.backLabel}>Torna alla home</span>
+                        </button>
+                    )}
+                </div>
+                <div className={styles.rightSection}>
+
+                    <a
+                        className={styles.supportBtn}
+                        href="https://buymeacoffee.com/lele_97"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Supporta PagaTu"
+                        aria-label="Supporta PagaTu su Buy Me a Coffee"
+                    >
+                        <span className={styles.supportCircle}>
+                            <img
+                                src="/bmc-logo-yellow.webp"
+                                alt=""
+                                className={styles.supportIcon}
+                                width={40}
+                                height={40}
+                                decoding="async"
+                            />
+                        </span>
+                        <span className={styles.supportLabel}>Supporta PagaTu</span>
+                    </a>
 
                     <button
                         type="button"

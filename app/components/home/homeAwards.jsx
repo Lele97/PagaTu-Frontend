@@ -1,7 +1,7 @@
 import styles from "~/styles/home.module.css";
 import React from "react";
 import LoadingSpinner from "~/components/shared/loadingSpinner.jsx";
-import { fa } from "~/utils/icons";
+import AwardBadge from "~/components/shared/AwardBadge.jsx";
 
 const HomeAwards = React.memo(function HomeAwards({ awards, loading }) {
     if (loading) {
@@ -27,18 +27,6 @@ const HomeAwards = React.memo(function HomeAwards({ awards, loading }) {
         );
     }
 
-    const ringClass = (level) => level === 'gold'
-        ? styles.awardMedalRingGold
-        : level === 'silver'
-            ? styles.awardMedalRingSilver
-            : styles.awardMedalRingBronze;
-
-    const iconClass = (level) => level === 'gold'
-        ? styles.awardMedalIconGold
-        : level === 'silver'
-            ? styles.awardMedalIconSilver
-            : styles.awardMedalIconBronze;
-
     return (
         <>
             <h2 className={styles.awardTitle}>
@@ -47,11 +35,7 @@ const HomeAwards = React.memo(function HomeAwards({ awards, loading }) {
             <div className={styles.awardMedalGrid}>
                 {displayAwards.map((award) => (
                     <div key={award.id} className={styles.awardMedal} title={award.name}>
-                        <div className={`${styles.awardMedalRing} ${ringClass(award.level)}`}>
-                            <div className={styles.awardMedalInner}>
-                                <i className={`${fa(award.icon)} ${iconClass(award.level)}`} />
-                            </div>
-                        </div>
+                        <AwardBadge code={award.code} level={award.level} title={award.name} />
                         <span className={styles.awardMedalLabel}>{award.name}</span>
                         {award.earnedAt && (
                             <span className={styles.awardMedalDate}>

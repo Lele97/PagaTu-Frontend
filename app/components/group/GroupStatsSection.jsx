@@ -4,15 +4,12 @@ import groupStyles from '~/styles/group.module.css';
 import LoadingSpinner from '~/components/shared/loadingSpinner.jsx';
 import SectionReveal from '~/components/shared/SectionReveal.jsx';
 import { formatCurrency, messageFromBody } from '~/utils/api';
-import { getGroupBalance, getGroupGamification } from '~/utils/apiService';
+import { getGroupBalance } from '~/utils/apiService';
 
 const GroupStatsSection = memo(function GroupStatsSection({ groupName, refreshToken = 0 }) {
     const [balance, setBalance] = useState(null);
-    const [gamification, setGamification] = useState(null);
     const [balanceLoading, setBalanceLoading] = useState(false);
-    const [gamificationLoading, setGamificationLoading] = useState(false);
     const [balanceError, setBalanceError] = useState(null);
-    const [gamificationError, setGamificationError] = useState(null);
 
     const fetchBalance = useCallback(async () => {
         if (!groupName) return;
@@ -36,32 +33,9 @@ const GroupStatsSection = memo(function GroupStatsSection({ groupName, refreshTo
         }
     }, [groupName]);
 
-    const fetchGamification = useCallback(async () => {
-        if (!groupName) return;
-        setGamificationLoading(true);
-        setGamificationError(null);
-        try {
-            const { ok, status, body } = await getGroupGamification(groupName);
-            if (status === 204) {
-                setGamification(null);
-                return;
-            }
-            if (!ok) {
-                setGamificationError(messageFromBody(body, 'Errore nel recupero delle statistiche'));
-                return;
-            }
-            setGamification(body);
-        } catch {
-            setGamificationError('Errore di connessione');
-        } finally {
-            setGamificationLoading(false);
-        }
-    }, [groupName]);
-
     useEffect(() => {
         fetchBalance();
-        fetchGamification();
-    }, [fetchBalance, fetchGamification, refreshToken]);
+    }, [fetchBalance, refreshToken]);
 
     const hasBalanceData = balance && (
         (balance.memberBalances && balance.memberBalances.length > 0) ||
@@ -69,13 +43,7 @@ const GroupStatsSection = memo(function GroupStatsSection({ groupName, refreshTo
         Number(balance.totalSpent) > 0
     );
 
-    const hasGamificationData = gamification && (
-        gamification.coffeeKingOfMonth ||
-        (gamification.members && gamification.members.length > 0)
-    );
-
     return (
-        <>
             <SectionReveal as="div">
                 <section className={`${groupStyles.groupSection} ${groupStyles.bentoBalanceSection}`}>
                     <div className={groupStyles.sectionHeader}>
@@ -97,7 +65,7 @@ const GroupStatsSection = memo(function GroupStatsSection({ groupName, refreshTo
                                     Membri: <strong>{balance.memberCount}</strong>
                                 </span>
                             </div>
-                            <div className={expansionStyles.cardGrid}>
+                            <div className={`${expansionStyles.cardGrid} ${groupStyles.balanceCardGrid}`}>
                                 {balance.memberBalances?.map((m) => (
                                     <div key={m.username} className={expansionStyles.card}>
                                         <h4>{m.username}</h4>
@@ -159,58 +127,6 @@ const GroupStatsSection = memo(function GroupStatsSection({ groupName, refreshTo
                     )}
                 </section>
             </SectionReveal>
-
-            <SectionReveal as="div">
-                <section className={`${groupStyles.groupSection} ${groupStyles.bentoAwardSection}`}>
-                    <div className={groupStyles.sectionHeader}>
-                        <h2 className={groupStyles.sectionTitle}>
-                            <i className="fa-solid fa-trophy" /> Award
-                        </h2>
-                    </div>
-                    {gamificationLoading ? (
-                        <LoadingSpinner message="Caricamento statistiche..." />
-                    ) : gamificationError ? (
-                        <p className={expansionStyles.muted}>{gamificationError}</p>
-                    ) : hasGamificationData ? (
-                        <>
-                            {gamification.coffeeKingOfMonth && (
-                                <div className={expansionStyles.kingBanner}>
-                                    <i className="fa-solid fa-mug-hot" /> Caffè-king del mese: <strong>{gamification.coffeeKingOfMonth}</strong>
-                                </div>
-                            )}
-                            <div className={expansionStyles.cardGrid}>
-                                {gamification.members?.map((m) => (
-                                    <div key={m.username} className={expansionStyles.card}>
-                                        <h4>
-                                            {m.username}
-                                            {m.coffeeKingOfMonth && <span className={expansionStyles.crown}> 👑</span>}
-                                        </h4>
-                                        <p>Pagamenti: {m.paymentCount} · Skip: {m.skipCount}</p>
-                                        <p>Streak: {m.paymentStreak} 🔥</p>
-                                        <p>Questo mese: {formatCurrency(m.totalPaidThisMonth)}</p>
-                                        {m.badges?.length > 0 && (
-                                            <div className={expansionStyles.badges}>
-                                                {m.badges.map((b) => (
-                                                    <span key={b.code} className={expansionStyles.badge} title={b.description}>{b.label}</span>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                ))}
-                            </div>
-                        </>
-                    ) : (
-                        <div className={groupStyles.emptyState}>
-                            <div className={groupStyles.emptyIcon}>
-                                <i className="fa-solid fa-trophy" />
-                            </div>
-                            <h3>Nessun award sbloccato</h3>
-                            <p>Registra i primi caffè del gruppo per eleggere il Caffè-king del mese.</p>
-                        </div>
-                    )}
-                </section>
-            </SectionReveal>
-        </>
     );
 });
 

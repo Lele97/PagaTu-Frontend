@@ -102,11 +102,21 @@ const DatePickerModal = React.memo(({ initialDate, onConfirm, onClose }) => {
         if (day > max) setDay(max);
     }, [year, month]);
 
+    const panelRef = useRef(null);
+
     /* Escape → chiudi */
     useEffect(() => {
         const fn = (e) => { if (e.key === "Escape") onClose(); };
         document.addEventListener("keydown", fn);
         return () => document.removeEventListener("keydown", fn);
+    }, [onClose]);
+
+    useEffect(() => {
+        const onPointer = (e) => {
+            if (panelRef.current && !panelRef.current.contains(e.target)) onClose();
+        };
+        document.addEventListener("mousedown", onPointer);
+        return () => document.removeEventListener("mousedown", onPointer);
     }, [onClose]);
 
     const confirm = () => {
@@ -115,7 +125,7 @@ const DatePickerModal = React.memo(({ initialDate, onConfirm, onClose }) => {
     };
 
     return (
-        <div className={styles.dpPanel}>
+        <div className={styles.dpPanel} ref={panelRef}>
 
             {/* riga select */}
             <div className={styles.dpRow}>
