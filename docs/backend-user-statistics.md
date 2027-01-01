@@ -27,20 +27,20 @@ List of earned badges.
 [
   {
     "id": 1,
-    "name": "Caffè King del mese",
+    "name": "Maradona",
     "level": "gold",
     "icon": "bi-cup-hot-fill"
   },
   {
     "id": 2,
-    "name": "Streak 7 giorni",
+    "name": "Un uomo chiamato contratto",
     "level": "silver",
-    "icon": "bi-star-fill"
+    "icon": "bi-check"
   },
   {
     "id": 4,
-    "name": "Ha pagato per 5 amici in un giro",
-    "level": "gold",
+    "name": "Buon samaritano",
+    "level": "silver",
     "icon": "bi-heart-fill"
   }
 ]

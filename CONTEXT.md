@@ -152,7 +152,7 @@ Footer da `root.jsx` su tutte le rotte **tranne splash**. Welcome ha il footer.
 
 **Welcome** — brand in alto a sinistra; hero + panel auth (tab); 3 info card; zigzag (turni / paga per / award). OAuth Google GSI + Microsoft implicit (`response_type=token`, redirect `/welcome`).
 
-**Home** — greeting "Ciao, {user}"; colonna: gruppi (6/pagina) + pagamenti (4/pagina); sidebar: stats + award. Modal crea gruppo e settings utente.
+**Home** — greeting "Ciao, {user}"; colonna: gruppi (2/pagina) + pagamenti (2/pagina); sidebar: stats + award. Modal crea gruppo e settings utente.
 
 **Group** — `useGroupPage` per stato/API; JSX in `group.jsx`. Info membri + TurnIndicator, classifica, bilancio/award; sidebar azioni. Modal: registra, skip, paga-per, invita, elimina, settings.
 
@@ -452,20 +452,20 @@ List of earned badges.
 [
   {
     "id": 1,
-    "name": "Caffè King del mese",
+    "name": "Maradona",
     "level": "gold",
     "icon": "bi-cup-hot-fill"
   },
   {
     "id": 2,
-    "name": "Streak 7 giorni",
+    "name": "Un uomo chiamato contratto",
     "level": "silver",
-    "icon": "bi-star-fill"
+    "icon": "bi-check"
   },
   {
     "id": 4,
-    "name": "Ha pagato per 5 amici in un giro",
-    "level": "gold",
+    "name": "Buon samaritano",
+    "level": "silver",
     "icon": "bi-heart-fill"
   }
 ]

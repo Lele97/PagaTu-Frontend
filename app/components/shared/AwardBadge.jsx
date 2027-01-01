@@ -58,25 +58,6 @@ const ART = {
             <path d="M20 52h24" />
         </g>
     ),
-    'streak-3': (ink) => (
-        <g fill="none" stroke={ink} strokeWidth="2.1" strokeLinecap="round">
-            <path d="M20 46c0-8 4-14 12-18 8 4 12 10 12 18" />
-            <path d="M24 46h16" />
-            <path d="M26 28c1 3 0 5-1.6 6.6" />
-            <path d="M32 24c1.2 3.4.2 5.6-1.6 7.4" />
-            <path d="M38 28c1 3 0 5-1.6 6.6" />
-            <circle cx="22" cy="52" r="2.2" fill={ink} stroke="none" />
-            <circle cx="32" cy="52" r="2.2" fill={ink} stroke="none" />
-            <circle cx="42" cy="52" r="2.2" fill={ink} stroke="none" />
-        </g>
-    ),
-    'streak-7': (ink) => (
-        <g fill="none" stroke={ink} strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M32 18.5l3.1 6.4 7 .9-5.1 4.9 1.3 7-6.3-3.4-6.3 3.4 1.3-7-5.1-4.9 7-.9z" />
-            <path d="M22 50h20" />
-            <path d="M24 54h16" />
-        </g>
-    ),
     affidabile: (ink) => (
         <g fill="none" stroke={ink} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="32" cy="36" r="14" />
