@@ -161,7 +161,7 @@ flowchart TB
 | `/` | Splash | **bundle iniziale**, 2500 ms + fade 600 ms |
 | `/welcome` | Welcome | tab login / signup / forgot, OAuth e landing |
 | `/login` `/signup` `/forgotPassword` | redirect | → `/welcome` con la tab giusta |
-| `/home` | Home | gruppi (6/pagina) + pagamenti (4/pagina), stats e award in sidebar |
+| `/home` | Home | gruppi (2/pagina) + pagamenti (2/pagina), stats e award in sidebar |
 | `/group` | redirect | → `/home` |
 | `/group/:groupName` | Group | stato e API in `useGroupPage`, JSX in `group.jsx` |
 | `/invitation` | Invitation | accetta o rifiuta l'invito di gruppo |

@@ -7,33 +7,43 @@ import PaginationControls from '~/components/shared/paginationControls.jsx';
 import { formatRoundNumber } from '~/utils/groupFormat';
 import { getMemberForUser, isMyTurn } from '~/utils/groupMembers';
 
-const compactAllowance = (member, maxSkip = 4, maxPayFor = 4) => {
-    const skips = member?.monthlySkipsRemaining ?? member?.maxSkipPerMonth ?? maxSkip;
-    const payFor = member?.monthlyPayForRemaining ?? member?.maxPayForPerMonth ?? maxPayFor;
-    return { skips, payFor };
+const DEFAULT_MAX = 4;
+
+const getAllowance = (member, group) => {
+    const maxSkip = group?.maxSkipPerMonth ?? DEFAULT_MAX;
+    const maxPayFor = group?.maxPayForPerMonth ?? DEFAULT_MAX;
+    return {
+        skips: member?.monthlySkipsRemaining ?? member?.maxSkipPerMonth ?? maxSkip,
+        maxSkip,
+        payFor: member?.monthlyPayForRemaining ?? member?.maxPayForPerMonth ?? maxPayFor,
+        maxPayFor,
+    };
 };
 
-const GroupMark = ({ name }) => (
-    <span className={styles.groupIcon} aria-hidden="true">
-        <svg viewBox="0 0 48 48" className={styles.groupIconArt}>
-            <ellipse cx="24" cy="38" rx="12" ry="3.2" fill="rgba(255,250,245,0.28)" />
-            <path
-                d="M14 16h18c1.2 0 2.1 1.1 1.9 2.3L32.4 32c-.3 2.2-2.2 3.8-4.4 3.8H18c-2.2 0-4.1-1.6-4.4-3.8L12.1 18.3C11.9 17.1 12.8 16 14 16z"
-                fill="rgba(255,250,245,0.92)"
-            />
-            <path
-                d="M33.6 20.2h3.2c2.3 0 4 1.7 4 3.9s-1.7 3.9-4 3.9h-2.4"
-                fill="none"
-                stroke="rgba(255,250,245,0.92)"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-            />
-            <path d="M18 12.4c.4 2-.2 3.2-1.3 4.3" fill="none" stroke="rgba(255,250,245,0.7)" strokeWidth="1.6" strokeLinecap="round" />
-            <path d="M23.2 11.2c.5 2.2-.1 3.6-1.4 4.8" fill="none" stroke="rgba(255,250,245,0.7)" strokeWidth="1.6" strokeLinecap="round" />
-            <path d="M28.2 12.4c.4 2-.2 3.2-1.3 4.3" fill="none" stroke="rgba(255,250,245,0.7)" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
-        <span className={styles.groupIconLetter}>{(name || 'G').charAt(0).toUpperCase()}</span>
-    </span>
+const PeopleIcon = () => (
+    <svg
+        className={styles.groupPeople}
+        viewBox="0 0 64 48"
+        fill="none"
+        stroke="#fffaf5"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+    >
+        <circle cx="32" cy="16" r="7" fill="rgba(255,250,245,0.95)" stroke="none" />
+        <path d="M19 40c0-7 5.8-12 13-12s13 5 13 12" fill="rgba(255,250,245,0.95)" stroke="none" />
+        <circle cx="12" cy="20" r="5" />
+        <path d="M3 38c0-5.5 4-9 9-9 2 0 3.6.5 5 1.4" />
+        <circle cx="52" cy="20" r="5" />
+        <path d="M61 38c0-5.5-4-9-9-9-2 0-3.6.5-5 1.4" />
+    </svg>
+);
+
+const SectionTitle = () => (
+    <h2 className={styles.sectionTitle}>
+        <i className="fa-solid fa-user-group" /> I tuoi gruppi
+    </h2>
 );
 
 const HomeGroups = React.memo(function HomeGroups({
@@ -53,9 +63,7 @@ const HomeGroups = React.memo(function HomeGroups({
         return (
             <section className={styles.groupSection} aria-busy="true">
                 <div className={styles.sectionHeader}>
-                    <h2 className={styles.sectionTitle}>
-                        <i className="fa-solid fa-user-group" /> I tuoi gruppi
-                    </h2>
+                    <SectionTitle />
                 </div>
                 <LoadingSpinner message="Caricamento gruppi..." />
             </section>
@@ -75,9 +83,7 @@ const HomeGroups = React.memo(function HomeGroups({
         return (
             <section className={styles.groupSection}>
                 <div className={styles.sectionHeader}>
-                    <h2 className={styles.sectionTitle}>
-                        <i className="fa-solid fa-user-group" /> I tuoi gruppi
-                    </h2>
+                    <SectionTitle />
                     <button
                         type="button"
                         onClick={addGroup}
@@ -102,9 +108,7 @@ const HomeGroups = React.memo(function HomeGroups({
     return (
         <section className={styles.groupSection}>
             <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>
-                    <i className="fa-solid fa-user-group" /> I tuoi gruppi
-                </h2>
+                <SectionTitle />
                 <button
                     type="button"
                     onClick={addGroup}
@@ -119,61 +123,74 @@ const HomeGroups = React.memo(function HomeGroups({
                 {groups.map((group, index) => {
                     const memberCount = group.memberCount ?? group.userMembershipsdto?.length ?? 0;
                     const turnUsername = group.currentTurnUsername;
-                    const myTurn = currentUsername && isMyTurn(group, currentUsername);
+                    const myTurn = Boolean(currentUsername && isMyTurn(group, currentUsername));
                     const me = currentUsername ? getMemberForUser(group, currentUsername) : null;
                     const roundLabel = formatRoundNumber(group);
-                    const allowance = me
-                        ? compactAllowance(me, group.maxSkipPerMonth, group.maxPayForPerMonth)
-                        : null;
+                    const allowance = me ? getAllowance(me, group) : null;
+
+                    let tagText = 'Turno da assegnare';
+                    let tagClass = styles.groupTagNone;
+                    if (myTurn) {
+                        tagText = 'Tocca a te';
+                        tagClass = styles.groupTagMine;
+                    } else if (turnUsername) {
+                        tagText = `Turno di ${turnUsername}`;
+                        tagClass = styles.groupTagOther;
+                    }
 
                     return (
                         <button
                             type="button"
                             key={group.id || group.name || index}
-                            className={`${styles.groupCard} ${selectedGroup === group.name ? styles.groupCardSelected : ''} ${myTurn ? styles.groupCardMyTurn : ''}`}
+                            className={`${styles.groupCard} ${selectedGroup === group.name ? styles.groupCardSelected : ''}`}
                             onClick={() => handleGroupSelect(group.name)}
                         >
-                            <GroupMark name={group.name} />
+                            <div className={styles.groupBanner}>
+                                <PeopleIcon />
+                            </div>
 
-                            <div className={styles.groupTitleBlock}>
-                                <h3 className={styles.groupName}>{group.name}</h3>
+                            <div className={styles.groupContent}>
+                                <div className={styles.groupTop}>
+                                    <h3 className={styles.groupName}>{group.name}</h3>
+                                    <span className={`${styles.groupTag} ${tagClass}`}>{tagText}</span>
+                                </div>
+
                                 {group.description ? (
                                     <p className={styles.groupDescription}>{group.description}</p>
                                 ) : (
                                     <p className={styles.groupDescriptionMuted}>Gruppo pausa caffè</p>
                                 )}
+
+                                <dl className={styles.groupFacts}>
+                                    <div>
+                                        <dt>Membri</dt>
+                                        <dd>{memberCount}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Giro</dt>
+                                        <dd>{roundLabel ? roundLabel.replace('Giro ', '') : '—'}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Skip rimasti</dt>
+                                        <dd>
+                                            {allowance ? allowance.skips : '—'}
+                                            {allowance && <small>/{allowance.maxSkip}</small>}
+                                        </dd>
+                                    </div>
+                                    <div>
+                                        <dt>Paga per rimasti</dt>
+                                        <dd>
+                                            {allowance ? allowance.payFor : '—'}
+                                            {allowance && <small>/{allowance.maxPayFor}</small>}
+                                        </dd>
+                                    </div>
+                                </dl>
                             </div>
-
-                            <p className={`${styles.groupTurnLine} ${myTurn ? styles.groupTurnLineMine : ''}`}>
-                                {myTurn
-                                    ? 'Tocca a te'
-                                    : turnUsername
-                                        ? `Turno di ${turnUsername}`
-                                        : 'Turno da assegnare'}
-                            </p>
-
-                            <dl className={styles.groupFacts}>
-                                <div>
-                                    <dt>Membri</dt>
-                                    <dd>{memberCount}</dd>
-                                </div>
-                                <div>
-                                    <dt>Giro</dt>
-                                    <dd>{roundLabel ? roundLabel.replace('Giro ', '') : '—'}</dd>
-                                </div>
-                                <div>
-                                    <dt>Skip</dt>
-                                    <dd>{allowance ? allowance.skips : '—'}</dd>
-                                </div>
-                                <div>
-                                    <dt>Paga per</dt>
-                                    <dd>{allowance ? allowance.payFor : '—'}</dd>
-                                </div>
-                            </dl>
                         </button>
                     );
                 })}
             </div>
+
             <PaginationControls
                 currentPage={currentGroupPage}
                 totalPages={getTotalGroupPages}

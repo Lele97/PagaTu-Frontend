@@ -92,7 +92,7 @@
     padding: 0 0.85rem 0 0;
     border: none;
     border-radius: 999px;
-    background: rgba(111, 78, 55, 0.08);
+    background: rgba(111, 78, 55, 0.16);
     color: var(--coffee-700);
     cursor: pointer;
     flex-shrink: 0;
@@ -100,7 +100,7 @@
 }
 
 .backBtn:hover {
-    background: rgba(111, 78, 55, 0.14);
+    background: rgba(111, 78, 55, 0.24);
     transform: translateY(-1px);
 }
 
@@ -108,7 +108,7 @@
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: rgba(111, 78, 55, 0.12);
+    background: rgba(111, 78, 55, 0.2);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -192,7 +192,7 @@
     height: 48px;
     border: none;
     border-radius: 50%;
-    background: rgba(111, 78, 55, 0.08);
+    background: rgba(111, 78, 55, 0.16);
     color: var(--coffee-700);
     font-size: 1.15rem;
     cursor: pointer;
@@ -203,7 +203,7 @@
 }
 
 .iconBtn:hover {
-    background: rgba(111, 78, 55, 0.14);
+    background: rgba(111, 78, 55, 0.24);
     transform: translateY(-1px);
 }
 
@@ -214,7 +214,7 @@
     height: 48px;
     padding: 0 0.85rem 0 0;
     border-radius: 999px;
-    background: rgba(111, 78, 55, 0.08);
+    background: rgba(111, 78, 55, 0.16);
     color: var(--coffee-700);
     text-decoration: none;
     flex-shrink: 0;
@@ -222,7 +222,7 @@
 }
 
 .supportBtn:hover {
-    background: rgba(111, 78, 55, 0.14);
+    background: rgba(111, 78, 55, 0.24);
     transform: translateY(-1px);
 }
 
@@ -254,9 +254,29 @@
 }
 
 @media (max-width: 640px) {
+    .headerContent {
+        padding: 0 0.75rem;
+        gap: 0.4rem;
+    }
+
     .supportLabel,
     .backLabel {
-        font-size: 0.74rem;
+        display: none;
+    }
+
+    .backBtn,
+    .supportBtn {
+        padding: 0;
+        width: 44px;
+        height: 44px;
+        justify-content: center;
+    }
+
+    .backCircle,
+    .supportCircle,
+    .iconBtn {
+        width: 44px;
+        height: 44px;
     }
 }
 

@@ -6,8 +6,11 @@
 .container {
     position: relative;
     min-height: 100vh;
+    width: 100%;
+    max-width: 100%;
     background: var(--coffee-0);
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
 .pageEnterFromSplash {
@@ -91,13 +94,15 @@
 
 .oauthSigninBtn {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     min-height: 52px;
     margin-bottom: 0.5rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 12px;
-    padding: 12px 20px;
+    padding: 12px 16px;
     border-radius: 16px;
     font-family: inherit;
     font-size: 0.95rem;
@@ -106,6 +111,8 @@
     text-decoration: none;
     transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
     box-sizing: border-box;
+    white-space: normal;
+    text-align: center;
 }
 
 /* Provider specific variants */
@@ -317,7 +324,7 @@
     font-size: clamp(1.05rem, 1.35vw, 1.2rem);
     line-height: 1.7;
     color: var(--text-secondary);
-    max-width: 44ch;
+    max-width: min(44ch, 100%);
 }
 
 /* ===============================================================================
@@ -326,7 +333,8 @@
 
 .authPanel {
     width: 100%;
-    max-width: 560px;
+    max-width: min(560px, 100%);
+    min-width: 0;
     margin-left: auto;
     background: rgba(255, 251, 247, 0.86);
     border: 1px solid rgba(111, 78, 55, 0.14);
@@ -334,6 +342,7 @@
     padding: clamp(1.5rem, 3vw, 2.25rem);
     box-shadow: var(--shadow-lg);
     backdrop-filter: blur(18px);
+    box-sizing: border-box;
 }
 
 .authTabsWrap {
@@ -387,6 +396,9 @@
 
 .inputField {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     min-height: 48px;
     padding: 12px 14px;
     border-radius: 14px;
@@ -809,7 +821,10 @@
     }
 
     .heroSection {
-        padding: 8px 16px 3.75rem;
+        padding: 8px 12px 3.75rem;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
     }
 
     .inputGrid,
@@ -834,7 +849,7 @@
     .heroSubtitle,
     .authPanel {
         width: 100%;
-        max-width: calc(100vw - 32px);
+        max-width: 100%;
         box-sizing: border-box;
     }
 
@@ -858,6 +873,40 @@
 
     .heroSubtitle {
         font-size: 0.95rem;
+    }
+
+    .container,
+    .heroSection,
+    .heroContent,
+    .heroText,
+    .authPanel,
+    .authTabsWrap,
+    .oauthSigninContainer,
+    .oauthGoogleWrap,
+    .oauthSigninBtn,
+    .inputField,
+    .inputGrid,
+    .submitButton {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .heroSection {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .authPanel {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .oauthSigninBtn {
+        padding-left: 10px;
+        padding-right: 10px;
+        font-size: 0.88rem;
     }
 }
 

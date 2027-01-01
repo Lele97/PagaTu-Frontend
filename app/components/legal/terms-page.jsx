@@ -13,7 +13,7 @@ const TermsPage = () => (
             <p>
                 PagaTu è un&apos;applicazione per organizzare gruppi, turni e il registro di chi paga il caffè.
                 Non è un istituto di pagamento e non sposta denaro.
-                I link Satispay o Revolut che inserisci restano servizi di quei fornitori:
+                I link Satispay, Revolut, PayPal o PostePay che inserisci restano servizi di quei fornitori:
                 PagaTu li mostra ai membri del gruppo e non esegue il rimborso.
             </p>
         </LegalSection>

@@ -28,7 +28,7 @@ const PrivacyPage = () => (
         <LegalSection title="Dati trattati">
             <ul>
                 <li>Account: username, email, password, nome, cognome e data di nascita.</li>
-                <li>Profilo: avatar, preferenza sui promemoria email, link Satispay o Revolut se li inserisci.</li>
+                <li>Profilo: avatar, preferenza sui promemoria email, link Satispay, Revolut, PayPal o PostePay se li inserisci.</li>
                 <li>Attività nell&apos;app: gruppi, inviti, turni e pagamenti del caffè che registri.</li>
                 <li>
                     Accesso con un provider, solo se lo scegli tu: identificativo, nome ed email
@@ -54,7 +54,7 @@ const PrivacyPage = () => (
             <p>
                 La base del trattamento è la tua richiesta di usare il servizio.
                 I promemoria email si spengono dalle impostazioni dell&apos;account.
-                I link Satispay e Revolut sono visibili ai membri del gruppo, come indicato in quella schermata.
+                I link Satispay, Revolut, PayPal e PostePay sono visibili ai membri del gruppo, come indicato in quella schermata.
             </p>
         </LegalSection>
 

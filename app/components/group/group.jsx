@@ -1,12 +1,11 @@
 import { lazy, Suspense } from 'react';
+import { useParams } from 'react-router-dom';
 import styles from '~/styles/group.module.css';
 import sharedStyles from '~/styles/shared.module.css';
 import Header from '../header/header.jsx';
 import GroupHeader from '../group/groupHeader.jsx';
 import PaymentActions from '../group/paymentActions.jsx';
 import PaymentCards from '../group/paymentCards.jsx';
-import GroupStatsSection from '~/components/group/GroupStatsSection.jsx';
-import GroupAwardsSection from '~/components/group/GroupAwardsSection.jsx';
 import GroupInfoSection from '~/components/group/GroupInfoSection.jsx';
 import SectionReveal from '~/components/shared/SectionReveal.jsx';
 import CoffeePatternIcons from '~/components/shared/CoffeePatternIcons.jsx';
@@ -21,10 +20,14 @@ const SkipPaymentModal = lazy(() => import('~/components/group/modals/SkipPaymen
 const PayForFriendModal = lazy(() => import('~/components/group/modals/PayForFriendModal.jsx'));
 const UserSettingsModal = lazy(() => import('~/components/settings/modals/UserSettingsModal.jsx'));
 const GroupSettingsModal = lazy(() => import('~/components/settings/modals/GroupSettingsModal.jsx'));
+const GroupStatsSection = lazy(() => import('~/components/group/GroupStatsSection.jsx'));
+const GroupAwardsSection = lazy(() => import('~/components/group/GroupAwardsSection.jsx'));
 
 const Group = () => {
     const page = useGroupPage();
-    const groupName = page.group?.groupName || page.groups?.groupName;
+    const { groupName: groupNameParam } = useParams();
+    const routeGroupName = groupNameParam ? decodeURIComponent(groupNameParam) : '';
+    const groupName = routeGroupName || page.group?.groupName || page.groups?.groupName;
     usePageMeta({
         title: groupName ? `${groupName} • PagaTu` : 'Gruppo • PagaTu',
         description: 'Turno, membri e pagamenti del gruppo.',
@@ -79,10 +82,13 @@ const Group = () => {
                                 />
                             </SectionReveal>
 
-                            <GroupStatsSection
-                                groupName={page.group?.groupName}
-                                refreshToken={page.statsRevision}
-                            />
+                            <Suspense fallback={null}>
+                                <GroupStatsSection
+                                    groupName={routeGroupName || page.group?.groupName}
+                                    refreshToken={page.statsRevision}
+                                    currentUsername={page.user}
+                                />
+                            </Suspense>
                         </div>
 
                         <aside className={styles.groupSidebar}>
@@ -102,10 +108,12 @@ const Group = () => {
                                     pendingCount={page.groups.roundPendingCount ?? 0}
                                 />
                             </SectionReveal>
-                            <GroupAwardsSection
-                                groupName={page.group?.groupName}
-                                refreshToken={page.statsRevision}
-                            />
+                            <Suspense fallback={null}>
+                                <GroupAwardsSection
+                                    groupName={routeGroupName || page.group?.groupName}
+                                    refreshToken={page.statsRevision}
+                                />
+                            </Suspense>
                         </aside>
                     </div>
                 </main>

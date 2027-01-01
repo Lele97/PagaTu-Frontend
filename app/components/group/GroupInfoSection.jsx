@@ -1,19 +1,11 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import styles from '~/styles/group.module.css';
-import TurnIndicator from '~/components/group/TurnIndicator.jsx';
-import { formatPaymentStatus, formatRoundNumber } from '~/utils/groupFormat';
+import { formatRoundNumber } from '~/utils/groupFormat';
 import {
     getMembers,
     memberDisplayName,
     memberInitial,
 } from '~/utils/groupMembers';
-
-const statusClass = (status, myTurn) => {
-    if (myTurn) return styles.memberStatusTurn;
-    if (status === 'PAGATO') return styles.memberStatusPaid;
-    if (status === 'SALTATO') return styles.memberStatusSkipped;
-    return styles.memberStatusPending;
-};
 
 const GroupInfoSection = memo(function GroupInfoSection({
     group,
@@ -23,18 +15,37 @@ const GroupInfoSection = memo(function GroupInfoSection({
     leavingGroup,
 }) {
     const members = getMembers(group);
+    const currentTurn = group?.currentTurnUsername;
+    const roundLabel = formatRoundNumber(group) || 'Giro in corso';
+    const myTurn = currentTurn === currentUser;
+
+    const { turnMember, waiting, done } = useMemo(() => {
+        const next = { turnMember: null, waiting: [], done: [] };
+        members.forEach((member) => {
+            if (member.myTurn || member.username === currentTurn) {
+                next.turnMember = member;
+                return;
+            }
+            if (member.status === 'PAGATO' || member.status === 'SALTATO') {
+                next.done.push(member);
+            } else {
+                next.waiting.push(member);
+            }
+        });
+        return next;
+    }, [members, currentTurn]);
+
     if (!members.length) return null;
 
-    const currentTurn = group?.currentTurnUsername;
-    const roundLabel = formatRoundNumber(group);
-    const myTurn = currentTurn === currentUser;
+    const doneCount = done.length;
+    const total = members.length;
 
     return (
         <section className={styles.groupInfoSection}>
             <div className={styles.groupInfoHeader}>
                 <h2 className={styles.sectionTitle}>
-                    <i className="fa-solid fa-users" aria-hidden="true" />
-                    Membri e turno
+                    <i className="fa-solid fa-mug-hot" aria-hidden="true" />
+                    Stato del giro
                 </h2>
                 {showLeave && (
                     <button
@@ -48,45 +59,54 @@ const GroupInfoSection = memo(function GroupInfoSection({
                 )}
             </div>
 
-            <p className={styles.turnSummary}>
-                {myTurn
-                    ? 'Tocca a te offrire il caffè'
-                    : currentTurn
-                        ? `Ora tocca a ${currentTurn}`
-                        : 'Turno da assegnare'}
-                {roundLabel ? ` · ${roundLabel}` : ''}
-            </p>
+            <div className={styles.roundHero}>
+                <p className={styles.roundHeroKicker}>{roundLabel}</p>
+                <p className={styles.roundHeroTitle}>
+                    {myTurn
+                        ? 'Tocca a te offrire il caffè'
+                        : turnMember
+                            ? `Tocca a ${memberDisplayName(turnMember)}`
+                            : 'Turno da assegnare'}
+                </p>
+                <p className={styles.roundHeroMeta}>{doneCount} di {total} hanno già fatto il turno</p>
+            </div>
 
-            <TurnIndicator members={members} />
-
-            <div className={styles.membersList}>
-                {members.map((member) => (
-                    <div
-                        key={member.username}
-                        className={`${styles.memberRow} ${member.myTurn ? styles.memberRowActive : ''}`}
-                    >
-                        <div className={styles.memberMain}>
-                            <div className={`${styles.memberAvatar} ${member.myTurn ? styles.memberAvatarActive : ''}`}>
-                                {memberInitial(member)}
+            <div className={styles.roundColumns}>
+                <div className={styles.roundColumn}>
+                    <h3>Devono ancora pagare</h3>
+                    {waiting.length === 0 ? (
+                        <p className={styles.roundEmpty}>Nessuno in attesa</p>
+                    ) : (
+                        waiting.map((member) => (
+                            <div key={member.username} className={styles.roundPerson}>
+                                <span className={styles.roundPersonAvatar}>{memberInitial(member)}</span>
+                                <span className={styles.roundPersonName}>
+                                    {memberDisplayName(member)}
+                                    {member.username === currentUser ? ' · tu' : ''}
+                                </span>
                             </div>
-                            <div className={styles.memberIdentity}>
-                                <div className={styles.memberName}>
-                                    <span className={styles.memberDisplayName}>{memberDisplayName(member)}</span>
-                                    {member.username === currentUser && (
-                                        <span className={styles.youMark}>tu</span>
-                                    )}
-                                    {member.isAdmin && (
-                                        <span className={styles.adminMark}>admin</span>
-                                    )}
-                                </div>
-                                <div className={styles.memberMeta}>@{member.username}</div>
+                        ))
+                    )}
+                </div>
+                <div className={styles.roundColumn}>
+                    <h3>Hanno già fatto</h3>
+                    {done.length === 0 ? (
+                        <p className={styles.roundEmpty}>Ancora nessuno</p>
+                    ) : (
+                        done.map((member) => (
+                            <div key={member.username} className={styles.roundPerson}>
+                                <span className={styles.roundPersonAvatar}>{memberInitial(member)}</span>
+                                <span className={styles.roundPersonName}>
+                                    {memberDisplayName(member)}
+                                    {member.username === currentUser ? ' · tu' : ''}
+                                </span>
+                                <span className={styles.roundPersonStatus}>
+                                    {member.status === 'SALTATO' ? 'Saltato' : 'Pagato'}
+                                </span>
                             </div>
-                        </div>
-                        <span className={`${styles.memberStatus} ${statusClass(member.status, member.myTurn)}`}>
-                            {member.myTurn ? 'Di turno' : formatPaymentStatus(member.status)}
-                        </span>
-                    </div>
-                ))}
+                        ))
+                    )}
+                </div>
             </div>
         </section>
     );

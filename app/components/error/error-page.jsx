@@ -85,7 +85,7 @@ export default function ErrorPage({ routeError }) {
                         <p>Se il problema persiste, scrivi a <a className={styles.support}
                             href="mailto:support@pagatu.app">support@pagatu.app</a></p>
                         <p className={styles.coffeeMessage}>
-                            Nel frattempo, che ne dici di un caffè? <i className="fa-solid fa-mug-hot"></i>
+                            Nel frattempo, che ne dici di un caffè?
                         </p>
                     </div>
                 </div>

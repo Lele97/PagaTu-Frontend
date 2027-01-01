@@ -1,31 +1,31 @@
 /**
  * FOOTER STYLES
- * Coffee-pattern footer with brand, support, source tickets, creator, and the original bottom bar.
+ * Clean, coffee-themed footer harmonized with the body palette
  */
 
 .footer {
     position: relative;
     z-index: 2;
     width: 100%;
-    max-width: 100%;
-    min-width: 0;
     margin-top: auto;
     flex-shrink: 0;
-    overflow: hidden;
-    background: var(--coffee-50);
-    border-top: 1px solid var(--border-soft);
+    background: linear-gradient(180deg, rgba(243, 236, 228, 0.92) 0%, rgba(232, 221, 210, 0.98) 100%);
+    backdrop-filter: blur(12px);
     color: var(--text-primary);
-    padding: 2.4rem 1.5rem 1.5rem;
+    /* 79px = altezza della tenda */
+    padding: calc(79px + 1.25rem) 1.5rem 1.5rem;
+    box-shadow: 0 -8px 28px rgba(62, 44, 32, 0.05);
 }
 
-.footerPattern {
+/* Bordo top: tenda + trave in un unico pezzo (componente FooterAwning) */
+.awning {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 79px;
+    display: block;
     pointer-events: none;
-    background-image: url('/patterns/splash-tile.svg');
-    background-repeat: repeat;
-    background-size: clamp(280px, 70vmin, 520px) clamp(280px, 70vmin, 520px);
-    opacity: 0.28;
 }
 
 .footerContainer {
@@ -35,164 +35,89 @@
     margin: 0 auto;
 }
 
-.footerTop {
+.footerGrid {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
-    gap: 1.25rem;
-    align-items: stretch;
-    margin-bottom: 1.25rem;
+    grid-template-columns: 1.2fr 0.8fr 1.2fr;
+    gap: 2rem;
+    align-items: start;
+    padding-bottom: 2rem;
 }
 
-.brandBlock {
+.footerBrandCol {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.brandRow {
     display: flex;
     align-items: center;
-    gap: 0.9rem;
-    padding: 1.1rem 1.2rem;
-    border-radius: 24px;
-    background: rgba(255, 253, 249, 0.82);
-    border: 1px solid var(--border-soft);
+    gap: 0.85rem;
 }
 
 .brandMark {
-    width: 42px;
-    height: 60px;
+    width: 34px;
+    height: 48px;
     object-fit: contain;
     flex-shrink: 0;
+    filter: drop-shadow(0 3px 6px rgba(62, 44, 32, 0.12));
 }
 
 .brandTitle {
     margin: 0;
-    font-size: 1.35rem;
+    font-size: 1.15rem;
     font-weight: 800;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
     color: var(--coffee-800);
 }
 
 .brandTagline {
-    margin: 0.2rem 0 0;
-    font-size: 0.95rem;
+    margin: 0.15rem 0 0;
+    font-size: 0.92rem;
+    font-weight: 500;
     color: var(--text-secondary);
 }
 
-.supportCard {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.25rem;
-    padding: 1.1rem 1.2rem;
-    border-radius: 24px;
-    background: rgba(255, 253, 249, 0.9);
-    border: 1px solid var(--border-soft);
-    color: inherit;
-}
-
-.supportKicker {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--coffee-500);
-}
-
-.supportCard strong {
-    font-size: 1.02rem;
-    color: var(--coffee-800);
-}
-
-.supportCard span:last-child {
-    font-size: 0.86rem;
-    color: var(--text-secondary);
-}
-
-.supportCard:hover {
-    border-color: var(--coffee-400);
-}
-
-.footerMid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.7fr);
-    gap: 1.25rem;
-    margin-bottom: 1.5rem;
-}
-
-.repoShelf,
-.creatorCard {
-    padding: 1.15rem 1.2rem 1.25rem;
-    border-radius: 24px;
-    background: rgba(255, 253, 249, 0.86);
-    border: 1px solid var(--border-soft);
-}
-
-.shelfLabel {
-    margin: 0 0 0.85rem;
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--coffee-500);
-}
-
-.repoTickets {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-}
-
-.repoTicket {
-    display: flex;
-    min-height: 84px;
-    overflow: hidden;
-    border-radius: 18px;
-    border: 1px dashed var(--coffee-300);
-    background: var(--coffee-0);
-    color: inherit;
-}
-
-.repoTicket:hover {
-    border-color: var(--coffee-500);
-}
-
-.ticketStub {
-    width: 52px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--coffee-700);
-    color: var(--text-white);
-    font-size: 0.78rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-}
-
-.ticketBody {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.15rem;
-    padding: 0.8rem 0.9rem;
-}
-
-.ticketBody strong {
-    font-size: 1rem;
-    color: var(--coffee-800);
-}
-
-.ticketBody span {
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-}
-
-.creatorName {
+.supportLine {
     margin: 0;
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: var(--coffee-800);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
 }
 
-.creatorHandle {
-    margin: 0.15rem 0 0.9rem;
-    color: var(--text-secondary);
-    font-weight: 600;
+.footerLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--coffee-700);
+    font-weight: 700;
+    text-decoration: none;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(255, 253, 249, 0.7);
+    border: 1px solid var(--border-soft);
+    transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.footerLink:hover {
+    background: var(--coffee-600);
+    color: var(--text-white);
+    transform: translateY(-1px);
+}
+
+.footerBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.blockTitle {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--coffee-600);
 }
 
 .socialButtons {
@@ -222,16 +147,6 @@
     border-color: var(--coffee-400);
 }
 
-.socialBtnBmc {
-    background: #3d2a1c;
-    border-color: #3d2a1c;
-}
-
-.socialBtnBmc img {
-    object-fit: contain;
-    padding: 6px;
-}
-
 .btnimg,
 .btnimgGitHub,
 .btnimgLinkedin {
@@ -241,6 +156,86 @@
     display: block;
 }
 
+.repoGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.repoCard {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 16px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-sm);
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.repoCard:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--coffee-400);
+}
+
+.repoIconWrap {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--coffee-100);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.cardIcon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}
+
+.cardContent {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.cardContent strong {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--coffee-800);
+    line-height: 1.2;
+}
+
+.cardContent span {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-soft);
+}
+
+.repoArrow {
+    font-size: 0.78rem;
+    color: var(--coffee-500);
+    flex-shrink: 0;
+    transition: transform var(--transition-fast), color var(--transition-fast);
+}
+
+.repoCard:hover .repoArrow {
+    color: var(--coffee-700);
+    transform: translate(2px, -2px);
+}
+
+/* ===============================================================================
+   FOOTER BOTTOM (enhanced readability & theme coherence)
+   =============================================================================== */
+
 .footerBottom {
     display: flex;
     flex-direction: column;
@@ -248,7 +243,6 @@
     gap: 0.65rem;
     text-align: center;
     padding-top: 1.35rem;
-    border-top: 1px solid rgba(111, 78, 55, 0.16);
     font-size: 0.9rem;
 }
 
@@ -328,16 +322,42 @@
     }
 }
 
-@media (max-width: 900px) {
-    .footerTop,
-    .footerMid,
-    .repoTickets {
-        grid-template-columns: 1fr;
+@media (max-width: 960px) {
+    .footerGrid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .footerBlock:last-child {
+        grid-column: 1 / -1;
     }
 }
 
 @media (max-width: 640px) {
     .footer {
-        padding: 1.6rem 1rem 1.2rem;
+        padding: calc(79px + 1rem) 1rem 1.25rem;
+    }
+
+    .footerGrid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        text-align: center;
+    }
+
+    .footerBrandCol,
+    .footerBlock {
+        align-items: center;
+    }
+
+    .brandRow {
+        justify-content: center;
+    }
+
+    .socialButtons {
+        justify-content: center;
+    }
+
+    .repoGrid {
+        width: 100%;
+        grid-template-columns: 1fr;
     }
 }

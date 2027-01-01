@@ -9,7 +9,7 @@
 
 .errorPage {
     position: relative;
-    min-height: 70vh;
+    min-height: 100dvh;
     background: var(--coffee-0);
     display: flex;
     align-items: center;
@@ -17,7 +17,7 @@
     padding: 2rem 1rem;
     box-sizing: border-box;
     color: var(--coffee-900);
-    overflow: hidden;
+    overflow: visible;
 }
 
 .logo {
@@ -29,8 +29,8 @@
     position: relative;
     z-index: 1;
     background: var(--surface-card, var(--surface-main));
-    border-radius: 28px;
-    border: 1px solid var(--border-soft);
+    border-radius: 32px;
+    border: 2px solid rgba(62, 44, 32, 0.28);
     box-shadow: var(--shadow-md);
     padding: 2rem 1rem;
     width: 100%;
@@ -242,9 +242,13 @@
 
 .coffeeMessage {
     margin-top: 1rem;
+    padding: 0.75rem 1rem;
     font-weight: 600;
     color: var(--coffee-700) !important;
     font-style: italic;
+    border: 1.5px solid rgba(62, 44, 32, 0.28);
+    border-radius: 16px;
+    background: rgba(255, 253, 249, 0.9);
 }
 
 /* ===============================================================================
@@ -277,9 +281,11 @@
         align-items: center;
     }
 
-    .secondaryButton {
+    .secondaryButton,
+    .homeButton {
         width: 100%;
         max-width: 280px;
+        min-height: 44px;
         justify-content: center;
     }
 }

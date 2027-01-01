@@ -8,16 +8,18 @@ const GroupHeader = React.memo(function GroupHeader({ group, isAdmin }) {
     return (
         <header className={styles.groupHeader}>
             <div className={styles.groupHeaderContent}>
-                <p className={styles.groupPlace}>
-                    <i className="fa-solid fa-user-group" aria-hidden="true" />
-                    Gruppo
-                </p>
+                <div className={styles.groupKickerRow}>
+                    <p className={styles.groupPlace}>
+                        <i className="fa-solid fa-user-group" aria-hidden="true" />
+                        Gruppo
+                    </p>
+                    {isAdmin && (
+                        <span className={styles.adminBadge}>Admin</span>
+                    )}
+                </div>
                 <h1 className={styles.groupTitle}>{groupTitle}</h1>
                 {description && (
                     <p className={styles.groupHeaderDesc}>{description}</p>
-                )}
-                {isAdmin && (
-                    <p className={styles.adminNote}>Gestisci questo gruppo come admin</p>
                 )}
             </div>
         </header>
