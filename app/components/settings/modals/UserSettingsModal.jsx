@@ -5,6 +5,7 @@ import ErrorSuccessMessages from '~/components/shared/errorSuccessMessages.jsx';
 import ToggleSwitch from '~/components/shared/ToggleSwitch.jsx';
 import TapPillTabs from '~/components/shared/TapPillTabs.jsx';
 import { useSettings } from '~/context/SettingsContext.jsx';
+import { PAYMENT_METHODS } from '~/components/shared/PaymentMethodLinks.jsx';
 import styles from '~/styles/settings.module.css';
 import sharedStyles from '~/styles/shared.module.css';
 import {
@@ -64,6 +65,8 @@ const UserSettingsModal = () => {
     const [coffeeProfile, setCoffeeProfile] = useState({ name: '', lastname: '', avatarKey: 'default' });
     const [satispayLink, setSatispayLink] = useState('');
     const [revolutLink, setRevolutLink] = useState('');
+    const [paypalLink, setPaypalLink] = useState('');
+    const [postepayLink, setPostepayLink] = useState('');
     const [emailTurnReminders, setEmailTurnReminders] = useState(true);
     const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
 
@@ -96,6 +99,8 @@ const UserSettingsModal = () => {
             setEmailTurnReminders(prefs?.emailTurnReminders !== false);
             setSatispayLink(links?.satispayLink || '');
             setRevolutLink(links?.revolutLink || '');
+            setPaypalLink(links?.paypalLink || '');
+            setPostepayLink(links?.postepayLink || '');
         } catch (err) {
             setError(err.message || 'Errore nel caricamento');
         } finally {
@@ -109,7 +114,7 @@ const UserSettingsModal = () => {
 
     const showSuccess = (msg) => {
         setSuccess(msg);
-        setTimeout(() => setSuccess(''), 1800);
+        setTimeout(() => setSuccess(''), 1000);
     };
 
     const switchTab = (tabId) => {
@@ -154,8 +159,15 @@ const UserSettingsModal = () => {
         setError('');
         const satErr = validateUrl(satispayLink);
         const revErr = validateUrl(revolutLink);
-        if (satErr || revErr) {
-            setFieldErrors({ satispayLink: satErr, revolutLink: revErr });
+        const payErr = validateUrl(paypalLink);
+        const postErr = validateUrl(postepayLink);
+        if (satErr || revErr || payErr || postErr) {
+            setFieldErrors({
+                satispayLink: satErr,
+                revolutLink: revErr,
+                paypalLink: payErr,
+                postepayLink: postErr,
+            });
             return;
         }
         setFieldErrors({});
@@ -164,9 +176,13 @@ const UserSettingsModal = () => {
             const data = await updatePaymentLinks({
                 satispayLink: satispayLink.trim(),
                 revolutLink: revolutLink.trim(),
+                paypalLink: paypalLink.trim(),
+                postepayLink: postepayLink.trim(),
             });
             setSatispayLink(data?.satispayLink || '');
             setRevolutLink(data?.revolutLink || '');
+            setPaypalLink(data?.paypalLink || '');
+            setPostepayLink(data?.postepayLink || '');
             showSuccess('Link aggiornati');
         } catch (err) {
             setError(err.message || 'Errore nel salvataggio');
@@ -299,10 +315,10 @@ const UserSettingsModal = () => {
                     <form onSubmit={savePayments} noValidate>
                         <div className={styles.modalBody}>
                             <p className={styles.sectionHint}>
-                                Aggiungi i tuoi link Satispay o Revolut. I membri del gruppo li vedranno nel bilancio per rimborsarti.
+                                Aggiungi i tuoi link Satispay, Revolut, PayPal o PostePay. I membri del gruppo li vedranno nel bilancio per rimborsarti.
                             </p>
                             <div className={sharedStyles.formGroup}>
-                                <label htmlFor="satispay">Link Satispay</label>
+                                <label htmlFor="satispay"><span><PAYMENT_METHODS[0].Logo /> Link Satispay</span></label>
                                 <input
                                     id="satispay"
                                     type="url"
@@ -320,7 +336,7 @@ const UserSettingsModal = () => {
                                 {renderFieldError(fieldErrors.satispayLink)}
                             </div>
                             <div className={sharedStyles.formGroup}>
-                                <label htmlFor="revolut">Link Revolut</label>
+                                <label htmlFor="revolut"><span><PAYMENT_METHODS[1].Logo /> Link Revolut</span></label>
                                 <input
                                     id="revolut"
                                     type="url"
@@ -336,6 +352,42 @@ const UserSettingsModal = () => {
                                     placeholder="https://revolut.me/..."
                                 />
                                 {renderFieldError(fieldErrors.revolutLink)}
+                            </div>
+                            <div className={sharedStyles.formGroup}>
+                                <label htmlFor="paypal"><span><PAYMENT_METHODS[2].Logo /> Link PayPal</span></label>
+                                <input
+                                    id="paypal"
+                                    type="url"
+                                    className={`${sharedStyles.formInput} ${fieldErrors.paypalLink ? sharedStyles.inputError : ''}`}
+                                    value={paypalLink}
+                                    onChange={(e) => {
+                                        setPaypalLink(e.target.value);
+                                        if (fieldErrors.paypalLink) {
+                                            setFieldErrors((fe) => ({ ...fe, paypalLink: validateUrl(e.target.value) }));
+                                        }
+                                    }}
+                                    onBlur={() => setFieldErrors((fe) => ({ ...fe, paypalLink: validateUrl(paypalLink) }))}
+                                    placeholder="https://paypal.me/..."
+                                />
+                                {renderFieldError(fieldErrors.paypalLink)}
+                            </div>
+                            <div className={sharedStyles.formGroup}>
+                                <label htmlFor="postepay"><span><PAYMENT_METHODS[3].Logo /> Link PostePay</span></label>
+                                <input
+                                    id="postepay"
+                                    type="url"
+                                    className={`${sharedStyles.formInput} ${fieldErrors.postepayLink ? sharedStyles.inputError : ''}`}
+                                    value={postepayLink}
+                                    onChange={(e) => {
+                                        setPostepayLink(e.target.value);
+                                        if (fieldErrors.postepayLink) {
+                                            setFieldErrors((fe) => ({ ...fe, postepayLink: validateUrl(e.target.value) }));
+                                        }
+                                    }}
+                                    onBlur={() => setFieldErrors((fe) => ({ ...fe, postepayLink: validateUrl(postepayLink) }))}
+                                    placeholder="https://..."
+                                />
+                                {renderFieldError(fieldErrors.postepayLink)}
                             </div>
                         </div>
                         <ErrorSuccessMessages error={error} successMessage={success} />

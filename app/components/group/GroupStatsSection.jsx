@@ -3,16 +3,19 @@ import expansionStyles from '~/styles/expansion.module.css';
 import groupStyles from '~/styles/group.module.css';
 import LoadingSpinner from '~/components/shared/loadingSpinner.jsx';
 import SectionReveal from '~/components/shared/SectionReveal.jsx';
+import PaymentMethodLinks from '~/components/shared/PaymentMethodLinks.jsx';
+import SettleBalanceModal from '~/components/group/modals/SettleBalanceModal.jsx';
 import { formatCurrency, messageFromBody } from '~/utils/api';
 import { getGroupBalance } from '~/utils/apiService';
 
-const GroupStatsSection = memo(function GroupStatsSection({ groupName, refreshToken = 0 }) {
+const GroupStatsSection = memo(function GroupStatsSection({ groupName, refreshToken = 0, currentUsername }) {
     const [balance, setBalance] = useState(null);
     const [balanceLoading, setBalanceLoading] = useState(false);
     const [balanceError, setBalanceError] = useState(null);
+    const [selectedMember, setSelectedMember] = useState(null);
 
     const fetchBalance = useCallback(async () => {
-        if (!groupName) return;
+        if (!groupName || groupName === 'Unnamed Group') return;
         setBalanceLoading(true);
         setBalanceError(null);
         try {
@@ -67,28 +70,20 @@ const GroupStatsSection = memo(function GroupStatsSection({ groupName, refreshTo
                             </div>
                             <div className={`${expansionStyles.cardGrid} ${groupStyles.balanceCardGrid}`}>
                                 {balance.memberBalances?.map((m) => (
-                                    <div key={m.username} className={expansionStyles.card}>
+                                    <button
+                                        key={m.username}
+                                        type="button"
+                                        className={`${expansionStyles.card} ${groupStyles.balanceCardButton}`}
+                                        onClick={() => setSelectedMember(m)}
+                                    >
                                         <h4>{m.username}</h4>
                                         <p>Pagato: <strong>{formatCurrency(m.totalPaid)}</strong></p>
                                         <p>Quota equa: <strong>{formatCurrency(m.fairShare)}</strong></p>
                                         <p className={m.netBalance >= 0 ? expansionStyles.positive : expansionStyles.negative}>
                                             Saldo: {m.netBalance >= 0 ? '+' : ''}{formatCurrency(m.netBalance)}
                                         </p>
-                                        {(m.satispayLink || m.revolutLink) && (
-                                            <div className={expansionStyles.payLinks}>
-                                                {m.satispayLink && (
-                                                    <a href={m.satispayLink} target="_blank" rel="noopener noreferrer" className={expansionStyles.payLinkBtn}>
-                                                        <i className="fa-solid fa-mobile-screen" /> Satispay
-                                                    </a>
-                                                )}
-                                                {m.revolutLink && (
-                                                    <a href={m.revolutLink} target="_blank" rel="noopener noreferrer" className={expansionStyles.payLinkBtn}>
-                                                        <i className="fa-solid fa-building-columns" /> Revolut
-                                                    </a>
-                                                )}
-                                            </div>
-                                        )}
-                                    </div>
+                                        <PaymentMethodLinks source={m} />
+                                    </button>
                                 ))}
                             </div>
                             {balance.pairwiseDebts?.length > 0 && (
@@ -99,18 +94,7 @@ const GroupStatsSection = memo(function GroupStatsSection({ groupName, refreshTo
                                             <span>
                                                 <strong>{d.debtorUsername}</strong> deve a <strong>{d.creditorUsername}</strong>: {formatCurrency(d.amount)}
                                             </span>
-                                            <div className={expansionStyles.payLinks}>
-                                                {d.creditorSatispayLink && (
-                                                    <a href={d.creditorSatispayLink} target="_blank" rel="noopener noreferrer" className={expansionStyles.payLinkBtn}>
-                                                        Satispay
-                                                    </a>
-                                                )}
-                                                {d.creditorRevolutLink && (
-                                                    <a href={d.creditorRevolutLink} target="_blank" rel="noopener noreferrer" className={expansionStyles.payLinkBtn}>
-                                                        Revolut
-                                                    </a>
-                                                )}
-                                            </div>
+                                            <PaymentMethodLinks source={d} fromDebt />
                                         </div>
                                     ))}
                                 </div>
@@ -126,6 +110,14 @@ const GroupStatsSection = memo(function GroupStatsSection({ groupName, refreshTo
                         </div>
                     )}
                 </section>
+                {selectedMember && (
+                    <SettleBalanceModal
+                        member={selectedMember}
+                        debts={balance?.pairwiseDebts || []}
+                        currentUsername={currentUsername}
+                        onClose={() => setSelectedMember(null)}
+                    />
+                )}
             </SectionReveal>
     );
 });

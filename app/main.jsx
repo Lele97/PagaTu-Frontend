@@ -13,6 +13,7 @@ import '@fontsource/outfit/700.css';
 import '@fontsource/outfit/800.css';
 import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
 import '@fortawesome/fontawesome-free/css/solid.min.css';
+import '@fortawesome/fontawesome-free/css/brands.min.css';
 import './styles/app.css';
 
 // Home è nel bundle iniziale, così /home non aspetta un secondo chunk.
