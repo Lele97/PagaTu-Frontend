@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { HOME_PATH, WELCOME_PATH } from '~/utils/routes';
 import { pendingInvitationPath } from '~/utils/invitation';
 import CoffeePatternIcons from '~/components/shared/CoffeePatternIcons.jsx';
+import { isSignedIn } from '~/utils/session';
 import styles from '~/styles/splash.module.css';
 
 const SPLASH_MIN_DURATION_MS = 2500;
@@ -32,9 +33,7 @@ const buildBeans = () => Array.from({ length: BEAN_COUNT }, (_, i) => {
 });
 
 const getRedirectPath = () => {
-    const authToken = localStorage.getItem('authToken');
-
-    if (!authToken) {
+    if (!isSignedIn()) {
         return WELCOME_PATH;
     }
 

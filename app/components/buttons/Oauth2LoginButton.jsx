@@ -74,8 +74,8 @@ const Oauth2LoginButton = ({ onLoginSuccess, withDivider = true }) => {
         if (!ok) {
             throw new Error(messageFromBody(body, `Login ${providerLabel} fallito`));
         }
-        const { token: authToken, username, email } = body;
-        onLoginSuccess({ username, email }, authToken);
+        const { username, email } = body;
+        onLoginSuccess({ username, email });
     };
 
     const handleGoogleCredential = async (credential) => {
@@ -113,10 +113,11 @@ const Oauth2LoginButton = ({ onLoginSuccess, withDivider = true }) => {
             client_id: googleProvider.clientId,
             callback: ({ credential }) => onGoogleCredentialRef.current(credential),
         });
+        const width = Math.max(240, Math.min(container.parentElement?.clientWidth || 320, 400));
         window.google.accounts.id.renderButton(container, {
             theme: 'outline',
             size: 'large',
-            width: 320,
+            width,
         });
 
         return undefined;

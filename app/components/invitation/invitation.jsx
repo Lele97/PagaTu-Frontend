@@ -7,6 +7,8 @@ import { useGroup } from '~/context/GroupContext.jsx';
 import { HOME_PATH } from '~/utils/routes';
 import { acceptInvitation, rejectInvitation } from '~/utils/apiService';
 import { messageFromBody } from '~/utils/api';
+import { clearSession, getStoredUser, isSignedIn } from '~/utils/session';
+import { logoutSession } from '~/utils/apiService';
 
 const InvitationHandler = () => {
     const [searchParams] = useSearchParams();
@@ -35,10 +37,9 @@ const InvitationHandler = () => {
 
             setInvitationData({ username, groupName, invitationId });
 
-            const authToken = localStorage.getItem('authToken');
-            const userData = localStorage.getItem('user');
+            const parsedUser = getStoredUser();
 
-            if (!authToken || !userData) {
+            if (!isSignedIn() || !parsedUser) {
                 localStorage.setItem(
                     'pendingInvitation',
                     JSON.stringify({ username, groupName, invitationId })
@@ -48,11 +49,8 @@ const InvitationHandler = () => {
             }
 
             try {
-                const parsedUser = JSON.parse(userData);
                 const currentUsername =
-                    typeof parsedUser === 'object'
-                        ? parsedUser?.username || parsedUser?.name || parsedUser?.email
-                        : parsedUser;
+                    parsedUser?.username || parsedUser?.name || parsedUser?.email;
 
                 if (!currentUsername) {
                     throw new Error('Errore nell’elaborazione dei dati utente');
@@ -83,10 +81,8 @@ const InvitationHandler = () => {
         setError(null);
 
         try {
-            const authToken = localStorage.getItem('authToken');
-
-            if (!authToken) {
-                throw new Error('Token di autenticazione non trovato');
+            if (!isSignedIn()) {
+                throw new Error('Sessione scaduta');
             }
 
             const { ok, status, body } = await acceptInvitation(invitationData);
@@ -115,10 +111,8 @@ const InvitationHandler = () => {
         setError(null);
 
         try {
-            const authToken = localStorage.getItem('authToken');
-
-            if (!authToken) {
-                throw new Error('Token di autenticazione non trovato');
+            if (!isSignedIn()) {
+                throw new Error('Sessione scaduta');
             }
 
             const { ok, status, body } = await rejectInvitation(invitationData);
@@ -141,8 +135,8 @@ const InvitationHandler = () => {
     };
 
     const logout = () => {
-        localStorage.removeItem('authToken');
-        localStorage.removeItem('user');
+        logoutSession().catch(() => {});
+        clearSession();
         navigate('/welcome');
     };
 

@@ -31,9 +31,9 @@ const CookiePage = () => (
                     </thead>
                     <tbody>
                         <tr>
-                            <td>authToken</td>
-                            <td>localStorage</td>
-                            <td>Fino al logout o alla cancellazione dei dati del sito</td>
+                            <td>pagatu_access</td>
+                            <td>cookie HttpOnly</td>
+                            <td>Fino al logout o alla scadenza della sessione</td>
                             <td>Sessione di accesso</td>
                         </tr>
                         <tr>
@@ -87,7 +87,7 @@ const CookiePage = () => (
         <LegalSection title="Come li togli">
             <p>
                 Dal browser puoi cancellare i dati del sito per questo dominio.
-                Il logout rimuove authToken e user. Chiudere la scheda svuota sessionStorage.
+                Il logout rimuove il cookie di sessione e i dati utente. Chiudere la scheda svuota sessionStorage.
             </p>
         </LegalSection>
     </LegalDocument>

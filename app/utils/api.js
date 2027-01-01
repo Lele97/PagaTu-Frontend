@@ -1,17 +1,33 @@
+import { clearSession, isSignedIn, readCsrfToken } from '~/utils/session';
+
 export const GATEWAY_URL = import.meta.env.DEV
     ? ''
     : (import.meta.env.VITE_GATEWAY_SERVER_URL || '');
 
-export const getAuthToken = () => localStorage.getItem('authToken');
+export const getAuthToken = () => (isSignedIn() ? 'cookie' : null);
 
 export const authHeaders = (extra = {}) => {
-    const token = getAuthToken();
+    const csrf = readCsrfToken();
     return {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        ...(csrf ? { 'X-XSRF-TOKEN': csrf } : {}),
         ...extra,
     };
+};
+
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+const ensureCsrfCookie = async () => {
+    if (readCsrfToken()) return;
+    try {
+        await fetch(`${GATEWAY_URL}/api/auth/csrf`, {
+            method: 'GET',
+            credentials: 'include',
+        });
+    } catch {
+        // La richiesta principale gestirà l'errore di rete.
+    }
 };
 
 const parseBody = async (response) => {
@@ -29,14 +45,20 @@ const parseBody = async (response) => {
     }
 };
 
+const looksTechnical = (value) => {
+    if (!value || typeof value !== 'string') return false;
+    return /oauth|exception|stack|sql|jwt|http\s*\d{3}|null pointer|internal server/i.test(value);
+};
+
 export const messageFromBody = (body, fallback = 'Errore del server') => {
     if (body == null || body === '') {
         return fallback;
     }
     if (typeof body === 'string') {
-        return body;
+        return looksTechnical(body) ? fallback : body;
     }
-    return body.message || body.error || fallback;
+    const message = body.message || body.error || fallback;
+    return looksTechnical(message) ? fallback : message;
 };
 
 const euroFormatter = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
@@ -48,6 +70,10 @@ export const formatCurrency = (amount) => {
 
 export const sendRequest = async (url, options = {}) => {
     let response;
+    const method = String(options.method || 'GET').toUpperCase();
+    if (!SAFE_METHODS.has(method)) {
+        await ensureCsrfCookie();
+    }
     try {
         response = await fetch(url, {
             credentials: 'include',
@@ -58,12 +84,18 @@ export const sendRequest = async (url, options = {}) => {
         throw new Error('Server non raggiungibile. Avvia il gateway (porta 8080) e riprova.');
     }
     const body = await parseBody(response);
+    if (response.status === 401 && !isAuthBootstrapUrl(url)) {
+        clearSession();
+    }
     return {
         ok: response.ok,
         status: response.status,
         body,
     };
 };
+
+const isAuthBootstrapUrl = (url) =>
+    /\/api\/auth\/(login|register|csrf|oauth\/)/.test(String(url || ''));
 
 const responseCache = new Map();
 const inFlight = new Map();

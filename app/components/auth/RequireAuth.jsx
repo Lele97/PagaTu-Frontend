@@ -1,8 +1,8 @@
 import { Navigate } from 'react-router-dom';
-import { getAuthToken } from '~/utils/api';
+import { isSignedIn } from '~/utils/session';
 
 const RequireAuth = ({ children }) => {
-    if (!getAuthToken()) {
+    if (!isSignedIn()) {
         return <Navigate to="/welcome" replace />;
     }
     return children;

@@ -5,6 +5,7 @@ import SignupForm from '~/components/signup/signup-form.jsx';
 import ForgotPswForm from '~/components/resetPassword/forgotPsw-form.jsx';
 import TapPillTabs from '~/components/shared/TapPillTabs.jsx';
 import CoffeePatternIcons from '~/components/shared/CoffeePatternIcons.jsx';
+import { isSignedIn } from '~/utils/session';
 import styles from '~/styles/signup.module.css';
 
 const AUTH_TABS = new Set(['login', 'signup', 'forgot']);
@@ -33,10 +34,9 @@ const AuthLanding = () => {
     const oauthCallbackPending = Boolean(searchParams.get('code') || searchParams.get('error'));
 
     useEffect(() => {
-        const authToken = localStorage.getItem('authToken');
         // Durante il ritorno da Slack/GitHub/Discord il code deve restare in query:
-        // un token residuo non deve saltare lo scambio OAuth.
-        if (authToken && !oauthCallbackPending) {
+        // una sessione residua non deve saltare lo scambio OAuth.
+        if (isSignedIn() && !oauthCallbackPending) {
             navigate('/home', { replace: true });
         }
     }, [navigate, oauthCallbackPending]);

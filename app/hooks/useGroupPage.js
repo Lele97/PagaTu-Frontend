@@ -4,6 +4,8 @@ import { fetchCoffeeProfile, fetchGroupSummary, KARMA_OPS, leaveGroup, updateCof
 import { getCurrentTurnMember, getMemberForUser, memberDisplayName } from '~/utils/groupMembers';
 import { HOME_PATH, WELCOME_PATH } from '~/utils/routes';
 import { clearRequestCache, createCachedFetcher, messageFromBody } from '~/utils/api';
+import { clearSession, getStoredUser, isSignedIn } from '~/utils/session';
+import { logoutSession } from '~/utils/apiService';
 import {
     deleteGroup as deleteGroupRequest,
     getPaymentRanking,
@@ -37,7 +39,9 @@ const useGroupPage = () => {
     const { userSettingsOpen, groupSettingsOpen, openGroupSettings } = useSettings();
 
     const [user, setUser] = useState(null);
-    const [group, setGroup] = useState({ groupName: 'Unnamed Group' });
+    const [group, setGroup] = useState(() => ({
+        groupName: groupNameFromUrl || 'Unnamed Group',
+    }));
     const [groups, setGroups] = useState({});
     const [classificaPaymentsForGroup, setClassificaPaymentsForGroup] = useState([]);
     const [statsRevision, setStatsRevision] = useState(0);
@@ -133,9 +137,8 @@ const useGroupPage = () => {
 
     const getClassificaPaymentsForGroup = useCallback(
         async (groupToUse) => {
-            const token = localStorage.getItem('authToken');
-            if (!token) {
-                setPaymentByGroupError('No token provided');
+            if (!isSignedIn()) {
+                setPaymentByGroupError('Sessione scaduta');
                 return;
             }
 
@@ -196,10 +199,9 @@ const useGroupPage = () => {
         let cancelled = false;
 
         const fetchData = async () => {
-            const authToken = localStorage.getItem('authToken');
-            const userData = localStorage.getItem('user');
+            const userData = getStoredUser();
 
-            if (!authToken) {
+            if (!isSignedIn() || !userData) {
                 navigate(WELCOME_PATH);
                 return;
             }
@@ -210,14 +212,8 @@ const useGroupPage = () => {
             }
 
             try {
-                let username = null;
-                if (userData) {
-                    const parsedUser = JSON.parse(userData);
-                    username =
-                        typeof parsedUser === 'object'
-                            ? parsedUser?.username || parsedUser?.name || parsedUser?.email
-                            : parsedUser;
-                }
+                const username =
+                    userData?.username || userData?.name || userData?.email || null;
                 if (!username) throw new Error('No user data available');
 
                 const seed = {
@@ -232,6 +228,10 @@ const useGroupPage = () => {
                 ]);
 
                 if (cancelled) return;
+                if (!isSignedIn()) {
+                    navigate(WELCOME_PATH);
+                    return;
+                }
 
                 if (!summary) {
                     navigate(HOME_PATH, { replace: true });
@@ -284,13 +284,19 @@ const useGroupPage = () => {
 
     useEffect(() => {
         if (!error) return;
-        const timer = setTimeout(() => setError(null), 1800);
+        const timer = setTimeout(() => setError(null), 1200);
         return () => clearTimeout(timer);
     }, [error]);
 
+    useEffect(() => {
+        if (!successMessage) return undefined;
+        const timer = setTimeout(() => setSuccessMessage(''), 1000);
+        return () => clearTimeout(timer);
+    }, [successMessage]);
+
     const logout = useCallback(() => {
-        localStorage.removeItem('authToken');
-        localStorage.removeItem('user');
+        logoutSession().catch(() => {});
+        clearSession();
         navigate(WELCOME_PATH);
     }, [navigate]);
 
@@ -403,9 +409,8 @@ const useGroupPage = () => {
             setSuccessMessage('');
 
             try {
-                const token = localStorage.getItem('authToken');
-                if (!token) {
-                    setError('No token provided');
+                if (!isSignedIn()) {
+                    setError('Sessione scaduta');
                     return;
                 }
 
@@ -454,9 +459,8 @@ const useGroupPage = () => {
             setSuccessMessage('');
 
             try {
-                const token = localStorage.getItem('authToken');
-                if (!token) {
-                    setError('No token provided');
+                if (!isSignedIn()) {
+                    setError('Sessione scaduta');
                     return;
                 }
 
@@ -499,9 +503,8 @@ const useGroupPage = () => {
             setSuccessMessage('');
 
             try {
-                const token = localStorage.getItem('authToken');
-                if (!token) {
-                    setError('No token provided');
+                if (!isSignedIn()) {
+                    setError('Sessione scaduta');
                     return;
                 }
 
@@ -542,9 +545,8 @@ const useGroupPage = () => {
             setSuccessMessage('');
 
             try {
-                const token = localStorage.getItem('authToken');
-                if (!token) {
-                    setError('No token provided');
+                if (!isSignedIn()) {
+                    setError('Sessione scaduta');
                     return;
                 }
 
@@ -573,9 +575,8 @@ const useGroupPage = () => {
             setIsSubmitting(true);
 
             try {
-                const token = localStorage.getItem('authToken');
-                if (!token) {
-                    setError('No token provided');
+                if (!isSignedIn()) {
+                    setError('Sessione scaduta');
                     return;
                 }
 

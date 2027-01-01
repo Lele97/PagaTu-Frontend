@@ -10,10 +10,12 @@ import HomeAwards from "~/components/home/homeAwards.jsx";
 import CoffeePatternIcons from "~/components/shared/CoffeePatternIcons.jsx";
 import { useSettings } from '~/context/SettingsContext.jsx';
 import { fetchCoffeeProfile } from '~/utils/apiService';
-import { ERROR_PATH, WELCOME_PATH } from '~/utils/routes';
+import { WELCOME_PATH } from '~/utils/routes';
 import { usePageMeta } from '~/hooks/usePageMeta';
 import { useGroup } from '~/context/GroupContext.jsx';
 import { clearRequestCache, createCachedFetcher } from '~/utils/api';
+import { clearSession, getStoredUser, isSignedIn } from '~/utils/session';
+import { logoutSession } from '~/utils/apiService';
 import {
     createGroup,
     getGroupsByUsername,
@@ -37,8 +39,8 @@ const normalizeError = (err) => {
     }
 };
 
-const GROUPS_PER_PAGE = 6;
-const PAYMENTS_PER_PAGE = 4;
+const GROUPS_PER_PAGE = 2;
+const PAYMENTS_PER_PAGE = 2;
 const initialPayload = { name: '', description: '' };
 
 const Home = () => {
@@ -79,14 +81,12 @@ const Home = () => {
     useEffect(() => {
         let cancelled = false;
         const initializeData = async () => {
-            const authToken = localStorage.getItem('authToken');
-            const userData = localStorage.getItem('user');
-            if (!authToken || !userData) {
+            const parsedUser = getStoredUser();
+            if (!isSignedIn() || !parsedUser) {
                 navigate(WELCOME_PATH);
                 return;
             }
             try {
-                const parsedUser = JSON.parse(userData);
                 const username = parsedUser?.username || parsedUser?.name || parsedUser?.email;
                 if (!username) {
                     navigate(WELCOME_PATH);
@@ -101,10 +101,13 @@ const Home = () => {
                     fetchCoffeeProfile()
                         .then((profile) => {
                             if (!cancelled) setAvatarKey(profile?.avatarKey || 'default');
-                        })
-                        .catch(() => {}),
+                        }),
                 ]);
+                if (!cancelled && !isSignedIn()) {
+                    navigate(WELCOME_PATH);
+                }
             } catch {
+                clearSession();
                 if (!cancelled) navigate(WELCOME_PATH);
             }
         };
@@ -116,7 +119,7 @@ const Home = () => {
 
     useEffect(() => {
         if (success) {
-            const timer = setTimeout(() => setSuccess(null), 1800);
+            const timer = setTimeout(() => setSuccess(null), 1000);
             return () => clearTimeout(timer);
         }
     }, [success]);
@@ -125,7 +128,7 @@ const Home = () => {
         if (error) {
             const timer = setTimeout(() => {
                 setError(null);
-            }, 1800);
+            }, 1200);
 
             // Cleanup function to clear timeout if component unmounts or error changes
             return () => clearTimeout(timer);
@@ -152,8 +155,8 @@ const Home = () => {
     }, [error]);
 
     const logout = useCallback(() => {
-        localStorage.removeItem('authToken');
-        localStorage.removeItem('user');
+        logoutSession().catch(() => {});
+        clearSession();
         navigate(WELCOME_PATH);
     }, [navigate]);
 
@@ -164,9 +167,7 @@ const Home = () => {
         setSuccess('');
 
         try {
-            const token = localStorage.getItem('authToken');
-
-            if (!token)
+            if (!isSignedIn())
                 throw new Error("Sessione scaduta");
 
             if (!payload.name.trim()) {
@@ -210,15 +211,17 @@ const Home = () => {
 
 
             clearRequestCache(`gruppi_by_Id_${user || 'unknown'}`);
+            clearRequestCache(`user_awards_${user || 'unknown'}`);
 
             setTimeout(() => {
                 setShowAddGroupModal(false);
-            }, 3000);
+            }, 1200);
 
             await getGroupsByUser(user);
+            await getUserAwards(user);
 
         } catch (err) {
-            navigate(ERROR_PATH, { state: { errorMessage: err.message || "Errore di connessione" } });
+            setError(err.message || "Errore di connessione");
         } finally {
             setIsSubmitting(false);
         }
@@ -254,8 +257,7 @@ const Home = () => {
     }, [groups, openGroup]);
 
     const getGroupsByUser = useCallback(async (username = user) => {
-        const token = localStorage.getItem('authToken');
-        if (!token) return logout();
+        if (!isSignedIn()) return logout();
 
 
         const cacheKey = `gruppi_by_Id_${username || 'unknown'}`;
@@ -294,8 +296,7 @@ const Home = () => {
     }, [cachedFetchJson, logout]);
 
     const getHistoryPayments = useCallback(async (username) => {
-        const token = localStorage.getItem('authToken');
-        if (!token) return logout();
+        if (!isSignedIn()) return logout();
 
         const cacheKey = `payments_by_Id_${username || 'unknown'}`;
 
@@ -325,8 +326,7 @@ const Home = () => {
     }, [cachedFetchJson, logout]);
 
     const getUserStatistics = useCallback(async (username) => {
-        const token = localStorage.getItem('authToken');
-        if (!token) return logout();
+        if (!isSignedIn()) return logout();
 
         const cacheKey = `user_stats_${username || 'unknown'}`;
 
@@ -348,8 +348,7 @@ const Home = () => {
     }, [cachedFetchJson, logout]);
 
     const getUserAwards = useCallback(async (username) => {
-        const token = localStorage.getItem('authToken');
-        if (!token) return logout();
+        if (!isSignedIn()) return logout();
 
         const cacheKey = `user_awards_${username || 'unknown'}`;
 

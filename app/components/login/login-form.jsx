@@ -7,20 +7,12 @@ import { messageFromBody } from '~/utils/api';
 import { login, loginWithGithub, loginWithDiscord, loginWithSlack, resendVerification as resendVerificationEmail } from '~/utils/apiService';
 import { HOME_PATH, invitationPath } from '~/utils/routes';
 import { readPendingInvitation } from '~/utils/invitation';
-import { callbackUrl, providerLabel } from '~/config/oauth';
+import { callbackUrl } from '~/config/oauth';
 import Oauth2LoginButton from '~/components/buttons/Oauth2LoginButton';
 import { useFormValidation, required } from '~/utils/useFormValidation';
+import { isSignedIn, setSessionUser } from '~/utils/session';
 
-const describeOauthFailure = (status, body, label) => {
-    const message = messageFromBody(body, `Login ${label} non riuscito (HTTP ${status}).`);
-
-    if (body?.error === 'Authentication Service Unavailable') {
-        const cause = body.cause ? ` Causa: ${body.cause}` : '';
-        return `Gateway: il servizio di autenticazione non ha risposto (fallback del circuit breaker).${cause}`;
-    }
-
-    return message;
-};
+const describeOauthFailure = () => 'Login non riuscito';
 
 const CODE_EXCHANGE = {
     github: loginWithGithub,
@@ -59,9 +51,8 @@ const LoginForm = ({ onSwitchToForgot }) => {
     const { values, errors, touched, handleChange, handleBlur, validateAll } =
         useFormValidation(LOGIN_FIELDS, LOGIN_INITIAL);
 
-    const handleLoginSuccess = (userData, authToken) => {
-        localStorage.setItem('authToken', authToken);
-        localStorage.setItem('user', JSON.stringify(userData));
+    const handleLoginSuccess = (userData) => {
+        setSessionUser(userData);
 
         const pending = readPendingInvitation();
         if (!pending) {
@@ -81,14 +72,14 @@ const LoginForm = ({ onSwitchToForgot }) => {
     // Callback OAuth: /welcome?code=... oppure ?error=...
     // Il ref evita il doppio scambio del code con StrictMode.
     useEffect(() => {
-        const { code, error: oauthError, errorDescription: oauthErrorDescription, provider } = oauthCallback.current;
+        const { code, error: oauthError, provider } = oauthCallback.current;
 
         if (oauthCallbackHandled.current) return;
 
         if (!provider || !CODE_EXCHANGE[provider]) {
             if (code || oauthError) {
                 window.history.replaceState(null, '', window.location.pathname);
-                setError('Provider OAuth mancante o non riconosciuto. Riprova il login.');
+                setError('Login non riuscito');
             }
             return;
         }
@@ -97,15 +88,13 @@ const LoginForm = ({ onSwitchToForgot }) => {
         sessionStorage.removeItem('oauth_provider');
         window.history.replaceState(null, '', window.location.pathname);
 
-        const label = providerLabel(provider);
-
         if (oauthError) {
-            setError(oauthErrorDescription || `Login con ${label} non completato.`);
+            setError('Login non riuscito');
             return;
         }
 
         if (!code) {
-            setError('Codice OAuth mancante.');
+            setError('Login non riuscito');
             return;
         }
 
@@ -113,17 +102,16 @@ const LoginForm = ({ onSwitchToForgot }) => {
         setIsLoading(true);
 
         CODE_EXCHANGE[provider](code, redirectUri)
-            .then(({ ok, status, body }) => {
+            .then(({ ok, body }) => {
                 if (!ok) {
-                    console.error(`[${provider} OAuth] risposta non ok`, { status, body });
-                    throw new Error(describeOauthFailure(status, body, label));
+                    throw new Error(describeOauthFailure());
                 }
 
-                const { token: authToken, username, email } = body;
-                handleLoginSuccess({ username, email }, authToken);
+                const { username, email } = body;
+                handleLoginSuccess({ username, email });
             })
-            .catch((err) => {
-                setError(err.message || `Errore durante il login con ${label}.`);
+            .catch(() => {
+                setError('Login non riuscito');
             })
             .finally(() => {
                 setIsLoading(false);
@@ -133,8 +121,7 @@ const LoginForm = ({ onSwitchToForgot }) => {
 
     // Utente già autenticato: redirect
     useEffect(() => {
-        const authToken = localStorage.getItem('authToken');
-        if (!authToken) return;
+        if (!isSignedIn()) return;
 
         const pending = readPendingInvitation();
         navigate(pending ? invitationPath(pending) : HOME_PATH);
@@ -166,9 +153,9 @@ const LoginForm = ({ onSwitchToForgot }) => {
                 throw new Error(errorMsg);
             }
 
-            const { token, username, email } = body;
+            const { username, email } = body;
             setShowResend(false);
-            handleLoginSuccess({ username, email }, token);
+            handleLoginSuccess({ username, email });
         } catch (err) {
             setError(err.message || 'Si è verificato un errore durante il login');
         } finally {

@@ -15,6 +15,14 @@ const request = async (url, options = {}) => {
 export const login = (credentials) =>
     auth('/login', { method: 'POST', body: JSON.stringify(credentials) });
 
+export const logoutSession = async () => {
+    try {
+        await auth('/logout', { method: 'POST' });
+    } catch {
+        // Il cookie va comunque cancellato lato client storage.
+    }
+};
+
 export const register = (payload) =>
     auth('/register', { method: 'POST', body: JSON.stringify(payload) });
 
@@ -74,6 +82,18 @@ export const getUserStatistics = () =>
 
 export const getUserAwards = () =>
     coffee('/user/awards');
+
+export const createUserAwards = (payload = {}) =>
+    coffee('/user/awards', { method: 'POST', body: JSON.stringify(payload) });
+
+export const updateUserAward = (awardId, payload) =>
+    coffee(`/user/awards/${encodeURIComponent(awardId)}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+    });
+
+export const getGroupAwards = (groupName) =>
+    coffee(`/group/awards?groupName=${encodeURIComponent(groupName)}`);
 
 export const getPaymentRanking = ({ groupId, groupName }) =>
     coffee('/pagamenti/classifica', {
